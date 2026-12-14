@@ -294,9 +294,8 @@ def rebuild_after_update():
     os.makedirs(os.path.dirname(stamp), exist_ok=True)
     with open(stamp, 'w') as f:
         f.write(version)
-    if not last:
-        return  # first run of this version tracking: the current menus are fine
-    log('skin updated %s -> %s: rebuilding menus' % (last, version))
+    # (no record yet = installed or updated by a version without this check: rebuild to be safe)
+    log('skin version %s -> %s: rebuilding menus' % (last or '?', version))
     stale = tp(MASTER + 'addon_data/script.skinshortcuts/%s.hash' % SKIN_ID)
     if os.path.exists(stale):
         os.remove(stale)
