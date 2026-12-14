@@ -31,6 +31,7 @@ Profiles (Kodi profiles; every Home load):
 import ast
 import datetime
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -296,10 +297,125 @@ def rebuild_after_update():
         f.write(version)
     # (no record yet = installed or updated by a version without this check: rebuild to be safe)
     log('skin version %s -> %s: rebuilding menus' % (last or '?', version))
+    try:
+        clean_widget_titles()
+    except Exception as exc:
+        log('row titles: %s' % exc)
     stale = tp(MASTER + 'addon_data/script.skinshortcuts/%s.hash' % SKIN_ID)
     if os.path.exists(stale):
         os.remove(stale)
     xbmc.executebuiltin('RunScript(script.skinshortcuts,type=buildxml&mainmenuID=900&group=mainmenu|powermenu)')
+    return True
+
+
+# ---------------- widget titles: "Fen Light+ - Movies" -> "Movies" ----------------
+TITLE_PREFIXES = ['Fen Light+', 'Fen Light', 'FenLight+', 'FenLight', 'Fen', 'TheMovieDb Helper', 'TMDbHelper',
+                  'TMDb Helper', 'Skin Helper Widgets', 'Library Node Editor']
+
+
+def addon_names():
+    """names of the installed video add-ons, used as prefixes skinshortcuts puts before a widget's own name"""
+    import json
+    names = list(TITLE_PREFIXES)
+    try:
+        req = {'jsonrpc': '2.0', 'id': 1, 'method': 'Addons.GetAddons',
+               'params': {'type': 'xbmc.python.pluginsource', 'properties': ['name']}}
+        res = json.loads(xbmc.executeJSONRPC(json.dumps(req)))
+        for a in res.get('result', {}).get('addons', []):
+            n = re.sub(r'\[/?[A-Za-z]+[^\]]*\]', '', a.get('name') or '').strip()
+            if n and n not in names:
+                names.append(n)
+    except Exception:
+        pass
+    return sorted(names, key=len, reverse=True)  # longest first: "Fen Light+" before "Fen"
+
+
+def clean_title(title, names):
+    """drop the add-on name before the widget's name and a trailing "| [I]list author[/I]" """
+    new = title
+    for n in names:
+        m = re.match(r'\s*%s\s*[-\u2013:|]\s*(.+)$' % re.escape(n), new, re.I)
+        if m:
+            new = m.group(1)
+            break
+    new = re.sub(r'\s*\|\s*\[I\].*?\[/I\]\s*$', '', new).strip()
+    return new or title
+
+
+def clean_widget_titles():
+    """Home rows (skinshortcuts properties) and hub rows / spotlights (skin strings). Returns True when the
+    menus have to be rebuilt."""
+    names = addon_names()
+    # hub rows, spotlights: Skin.String(<id>.label)
+    try:
+        root = ET.parse(tp('special://profile/addon_data/%s/settings.xml' % SKIN_ID)).getroot()
+        for st in root.findall('setting'):
+            sid, val = st.get('id') or '', st.text or ''
+            if sid.endswith('.label') and val:
+                new = clean_title(val, names)
+                if new != val:
+                    apply_skin_setting(sid, 'string', new)
+    except Exception as exc:
+        log('hub titles: %s' % exc)
+    # Home rows: script.skinshortcuts/<skin>.properties, entries [group, item, 'widgetName[.n]', label]
+    path = tp('special://profile/addon_data/script.skinshortcuts/%s.properties' % SKIN_ID)
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = ast.literal_eval(f.read())
+    except Exception:
+        return False
+    changed = 0
+    for entry in data:
+        if len(entry) == 4 and str(entry[2]).startswith('widgetName') and entry[3]:
+            new = clean_title(entry[3], names)
+            if new != entry[3]:
+                entry[3] = new
+                changed += 1
+    if not changed:
+        return False
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(repr(data).replace('],', '],\n'))
+    log('%d row titles shortened' % changed)
+    return True
+
+
+def rebuild_menus():
+    stale = tp('special://profile/addon_data/script.skinshortcuts/%s.hash' % SKIN_ID)
+    if os.path.exists(stale):
+        os.remove(stale)
+    xbmc.executebuiltin('RunScript(script.skinshortcuts,type=buildxml&mainmenuID=900&group=mainmenu|powermenu)')
+
+
+def categories_source():
+    """streaming-only setups (no Kodi library): the Categories page uses Fen Light+'s genre lists"""
+    if xbmc.getInfoLabel('Skin.String(categories_types)') in ('', 'LibraryList') \
+            and xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.fenlight)') \
+            and not xbmc.getCondVisibility('Library.HasContent(movies) | Library.HasContent(tvshows)'):
+        xbmc.executebuiltin('Skin.SetString(categories_types,FenLightList)')
+        xbmc.executebuiltin('Skin.SetString(categories_types.label,Fen Light+ genre lists)')
+        log('categories: no library, using the Fen Light+ genre lists')
+
+
+MYLIST_ROWS = (('510', 'Movies', 'plugin://plugin.video.fenlight/?mode=build_movie_list&action=trakt_watchlist&category_name=Movies+Watchlist'),
+               ('520', 'TV Shows', 'plugin://plugin.video.fenlight/?mode=build_tvshow_list&action=trakt_watchlist&category_name=TV+Shows+Watchlist'))
+
+
+def mylist_source():
+    """My List shows the Trakt watchlist through Fen Light+ (its "Add to My List" becomes add to the Trakt watchlist).
+    Done once per profile, so turning the option off again in the skin settings is respected."""
+    marker = tp('special://profile/addon_data/%s/mylist_trakt.done' % SKIN_ID)
+    if os.path.exists(marker) or not xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.fenlight)'):
+        return
+    for row, label, path in MYLIST_ROWS:
+        cur = xbmc.getInfoLabel('Skin.String(bingiehub-mylist-%s.path)' % row)
+        if not cur or 'themoviedb.helper?info=trakt_watchlist' in cur:
+            apply_skin_setting('bingiehub-mylist-%s.path' % row, 'string', path)
+            apply_skin_setting('bingiehub-mylist-%s.label' % row, 'string', label)
+            apply_skin_setting('bingiehub-mylist-%s.target' % row, 'string', 'videos')
+    apply_skin_setting('AddToWatchlist', 'bool', 'true')
+    os.makedirs(os.path.dirname(marker), exist_ok=True)
+    open(marker, 'w').close()
+    log('My List: Trakt watchlist rows from Fen Light+')
 
 
 def init_new_profile(home):
@@ -340,8 +456,11 @@ def main():
     try:
         publish_profiles(home)
         if not migrate_from_old_id(home):
-            rebuild_after_update()
+            if not rebuild_after_update() and clean_widget_titles():
+                rebuild_menus()
         init_new_profile(home)
+        categories_source()
+        mylist_source()
         if not is_master():
             n = sync_hubs()
             if n:
@@ -364,6 +483,8 @@ def main():
         else:
             home.clearProperty('TopMenu.NewSeason.%d' % i)
     log('dates %s..%s, %d shows with a new season' % (first_day, today, len(titles)))
+    # upcoming releases for the bell (runs on its own, refreshes at most every 12 h)
+    xbmc.executebuiltin('RunScript(special://skin/scripts/notifications.py)')
 
 
 def play_trailer():

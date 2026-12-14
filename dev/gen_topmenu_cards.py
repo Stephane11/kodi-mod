@@ -46,7 +46,8 @@ a('    </variable>')
 
 # vertical scrolling of the rows (replaces the classic fixed-focus slide amounts in the top layout)
 a('    <include name="TopMenu_Fixed_Focus_Navigation">')
-a('        <animation effect="slide" end="0,-250" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>')
+a('        <!-- rows below the spotlight slide up 130 (not the full 250) so the enlarged card has room under the top bar; the hover card follows (+120) -->')
+a('        <animation effect="slide" end="0,-130" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>')
 for k in range(4, 61, 2):
     a('        <animation effect="slide" end="0,-%d" time="300" condition="Integer.IsGreater(Container(77777).Position,%d)">Conditional</animation>' % (PITCH, k))
 a('    </include>')
@@ -432,6 +433,7 @@ h.append('''    <!-- enlarged card over the focused row card (design: captures/c
             <width>%(W)d</width>
             <height>%(H)d</height>
             <animation effect="slide" end="0,-180" time="0" condition="!Integer.IsGreater(Container(77777).Position,2)">Conditional</animation>
+            <animation effect="slide" end="0,120" time="0" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
             <animation effect="slide" end="0,20" time="0" condition="Control.HasFocus(9301) | Control.HasFocus(9302) | [%(OPEN)s + [String.IsEqual(Window(Home).Property(TopCard.List),9301) | String.IsEqual(Window(Home).Property(TopCard.List),9302)]]">Conditional</animation>
             <animation type="Visible">
                 <effect type="fade" start="0" end="100" time="200" />
@@ -533,8 +535,8 @@ add = '''            <control type="radiobutton" id="9403">
                 <radioheight>%d</radioheight>
                 <textureradioofffocus>topmenu/hc_add_fo.png</textureradioofffocus>
                 <textureradiooffnofocus>topmenu/hc_add.png</textureradiooffnofocus>
-                <textureradioonfocus>topmenu/hc_check_fo.png</textureradioonfocus>
-                <textureradioonnofocus>topmenu/hc_check.png</textureradioonnofocus>
+                <textureradioonfocus>topmenu/hc_add_fo.png</textureradioonfocus>
+                <textureradioonnofocus>topmenu/hc_add.png</textureradioonnofocus>
                 <selected>$EXP[TopCardIsPersonal]</selected>
                 <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
                 <include>TopCardButtonNav</include>%s

@@ -331,7 +331,8 @@
     <setting id="infoline" value="total" label="$LOCALIZE[31034]" condition="!Window.IsActive(script-skinshortcuts.xml)" icon="" description=""/>
 	
 	<!-- categories types -->
-    <setting id="categories_types" value="LibraryList" label="$LOCALIZE[320091]" condition="" icon="" description=""  default="true"/>
+    <setting id="categories_types" value="FenLightList" label="Fen Light+ genre lists" condition="System.AddonIsEnabled(plugin.video.fenlight)" icon="" description="" default="true"/>
+    <setting id="categories_types" value="LibraryList" label="$LOCALIZE[320091]" condition="" icon="" description=""/>
 	<setting id="categories_types" value="TMDbHelperList" label="$LOCALIZE[320092]" condition="" icon="" description=""/>
 	
 	<!-- List filter -->

@@ -86,11 +86,11 @@
                 </include>
             </control>
 
-            <!-- Right side: search + notifications (log) + settings + profile -->
+            <!-- Right side: search + notifications + settings + profile + power -->
             <control type="grouplist" id="9101">
                 <right>40</right>
                 <top>14</top>
-                <width>380</width>
+                <width>460</width>
                 <height>56</height>
                 <orientation>horizontal</orientation>
                 <align>right</align>
@@ -119,8 +119,8 @@
                     <param name="downfocus" value="$PARAM[downfocus]" />
                     <param name="onleft" value="9102" />
                     <param name="onright" value="9104" />
-                    <param name="onclick" value="noop" />
-                    <param name="logviewer" value="true" />
+                    <param name="onclick" value="RunScript(special://skin/scripts/notifications.py,show)" />
+                    <param name="badge" value="true" />
                 </include>
                 <include content="TopMenuIconButton">
                     <param name="id" value="9104" />
@@ -143,7 +143,7 @@
                         <texturefocus />
                         <texturenofocus />
                         <onup>noop</onup>
-                        <onright>noop</onright>
+                        <onright>9107</onright>
                         <onleft>9104</onleft>
                         <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
                         <ondown>$PARAM[downfocus]</ondown>
@@ -168,6 +168,17 @@
                         <visible>Control.HasFocus(9106)</visible>
                     </control>
                 </control>
+                <!-- power: Kodi's power menu (Exit / Reboot / Power off ...) -->
+                <include content="TopMenuIconButton">
+                    <param name="id" value="9107" />
+                    <param name="icon" value="topmenu/power.png" />
+                    <param name="iconsize" value="30" />
+                    <param name="iconpos" value="13" />
+                    <param name="downfocus" value="$PARAM[downfocus]" />
+                    <param name="onleft" value="9106" />
+                    <param name="onright" value="noop" />
+                    <param name="onclick" value="ActivateWindow(shutdownmenu)" />
+                </include>
             </control>
             <include>TopMenuProfileMenu</include>
         </control>
@@ -354,6 +365,7 @@
         <param name="iconsize" default="30" />
         <param name="iconpos" default="13" />
         <param name="logviewer" default="false" />
+        <param name="badge" default="false" />
         <param name="downfocus" default="77777" />
         <definition>
             <control type="group">
@@ -394,6 +406,26 @@
                     <aspectratio>keep</aspectratio>
                     <texture colordiffuse="FF141414">$PARAM[icon]</texture>
                     <visible>Control.HasFocus($PARAM[id])</visible>
+                </control>
+                <!-- bell: number of upcoming releases not seen yet (scripts/notifications.py) -->
+                <control type="group">
+                    <visible>$PARAM[badge] + !String.IsEmpty(Window(Home).Property(TopMenu.NotifyCount))</visible>
+                    <left>32</left>
+                    <top>4</top>
+                    <control type="image">
+                        <width>26</width>
+                        <height>26</height>
+                        <texture colordiffuse="FFE50914">topmenu/circle.png</texture>
+                    </control>
+                    <control type="label">
+                        <width>26</width>
+                        <height>26</height>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>Bold12</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[Window(Home).Property(TopMenu.NotifyCount)]</label>
+                    </control>
                 </control>
             </control>
         </definition>
@@ -1366,7 +1398,8 @@
         <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(9).Title)">$LOCALIZE[320247] 10 $LOCALIZE[320249]</value>
     </variable>
     <include name="TopMenu_Fixed_Focus_Navigation">
-        <animation effect="slide" end="0,-250" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
+        <!-- rows below the spotlight slide up 130 (not the full 250) so the enlarged card has room under the top bar; the hover card follows (+120) -->
+        <animation effect="slide" end="0,-130" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
         <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,4)">Conditional</animation>
         <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,6)">Conditional</animation>
         <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,8)">Conditional</animation>
@@ -2041,6 +2074,7 @@
             <width>480</width>
             <height>470</height>
             <animation effect="slide" end="0,-180" time="0" condition="!Integer.IsGreater(Container(77777).Position,2)">Conditional</animation>
+            <animation effect="slide" end="0,120" time="0" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
             <animation effect="slide" end="0,20" time="0" condition="Control.HasFocus(9301) | Control.HasFocus(9302) | [ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.List),9301) | String.IsEqual(Window(Home).Property(TopCard.List),9302)]]">Conditional</animation>
             <animation type="Visible">
                 <effect type="fade" start="0" end="100" time="200" />
@@ -2146,8 +2180,8 @@
                     <radioheight>44</radioheight>
                     <textureradioofffocus>topmenu/hc_add_fo.png</textureradioofffocus>
                     <textureradiooffnofocus>topmenu/hc_add.png</textureradiooffnofocus>
-                    <textureradioonfocus>topmenu/hc_check_fo.png</textureradioonfocus>
-                    <textureradioonnofocus>topmenu/hc_check.png</textureradioonnofocus>
+                    <textureradioonfocus>topmenu/hc_add_fo.png</textureradioonfocus>
+                    <textureradioonnofocus>topmenu/hc_add.png</textureradioonnofocus>
                     <selected>$EXP[TopCardIsPersonal]</selected>
                     <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
                     <include>TopCardButtonNav</include>

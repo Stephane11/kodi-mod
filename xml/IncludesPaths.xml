@@ -297,141 +297,169 @@
 	<variable name="ActionAdvantureMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/actionadventure.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=28%20%2f%2012&amp;with_id=True&amp;with_separator=OR&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=28%7C12</value>
     </variable>
 	
 	<variable name="ActionAdvantureTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvactionadventure.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=10759&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16%20%2f%2010766$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=10759</value>
     </variable>
 	
 	<variable name="DramaMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/dramas.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=18&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=18</value>
     </variable>
 	
 	<variable name="DramaTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvdramas.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=18&amp;with_id=True&amp;with_separator=AND&amp;without_genres=10766$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=18</value>
     </variable>
 	
 	<variable name="ComedyMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/comedies.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=35&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=35</value>
     </variable>
 	
 	<variable name="ComedyTVShow">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvcomedies.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=35&amp;with_id=True&amp;with_separator=AND&amp;without_genres=10766$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=35</value>
     </variable>
 	
 	<variable name="HorrorMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/horror.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=27&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=27</value>
     </variable>
 	
 	<variable name="DocumentaryMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/documentaries.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=99&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=99</value>
     </variable>
 	
 	<variable name="DocumentaryTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvdocumentaries.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=99&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=99</value>
     </variable>
 	
 	<variable name="CrimeMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/crime.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=80&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=80</value>
     </variable>
 	
 	<variable name="CrimeTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvcrime.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=80&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=80</value>
     </variable>
 	
 	<variable name="FantasyMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/fantasy.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=14&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=14</value>
     </variable>
 	
 	<variable name="SciFiFantasyTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvscififantasy.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=10765&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=10765</value>
     </variable>
 	
 	<variable name="MusicMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/musicandmusical.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=10402&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=10402</value>
     </variable>
 	
 	<variable name="RomanceMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/romance.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=10749&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=10749</value>
     </variable>
 	
 	<variable name="SciFiMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/scifi.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=878&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=878</value>
     </variable>
 	
 	<variable name="ThrillerMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/thriller.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=53&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=53</value>
     </variable>
 	
 	<variable name="WesternMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/westerns.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=37&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=37</value>
     </variable>
 	
 	<variable name="WesternTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvwesterns.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=37&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=37</value>
     </variable>
 	
 	<variable name="AnimationMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/animations.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=16&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=16</value>
     </variable>
 	
 	<variable name="AnimationTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvanimations.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=16&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=16</value>
     </variable>
 	
 	<variable name="AnimeMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/anime.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_id=True&amp;with_keywords=210024&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_anime_popular</value>
     </variable>
 	
 	<variable name="FamilyMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/kidsandfamily.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=10751&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=10751</value>
     </variable>
 	
 	<variable name="FamilyTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvkidsandfamily.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=10751%20%2f%2010762&amp;with_id=True&amp;with_separator=OR&amp;without_genres=10766$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=10751%7C10762</value>
     </variable>
 	
 	<variable name="HistoryWarMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/historywar.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=36%20%2f%2010752&amp;with_id=True&amp;with_separator=OR$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=36%7C10752</value>
     </variable>
 	
 	<variable name="WarPoliticsTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvwarpolitics.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=10768&amp;with_id=True&amp;with_separator=AND$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=10768</value>
     </variable>
 	
 	<variable name="MysteryMovies">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/mysteries.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=movie&amp;with_genres=9648&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_genres&amp;key_id=9648</value>
     </variable>
 	
 	<variable name="MysteryTVShows">
 		<value condition="String.IsEqual(Skin.String(categories_types),LibraryList)">special://skin/extras/categories/tvmysteries.xsp</value>
         <value condition="String.IsEqual(Skin.String(categories_types),TMDbHelperList)">plugin://plugin.video.themoviedb.helper/?info=discover&amp;sort_by=popularity.desc&amp;tmdb_id=None&amp;tmdb_type=tv&amp;with_genres=9648&amp;with_id=True&amp;with_separator=AND&amp;without_genres=16$VAR[Path_Param_Categories_Digital_Release]</value>
+        <value condition="String.IsEqual(Skin.String(categories_types),FenLightList)">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_genres&amp;key_id=9648</value>
     </variable>
 	
 	<variable name="InfoDialogTrailers">

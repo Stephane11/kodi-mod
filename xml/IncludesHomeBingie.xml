@@ -652,7 +652,7 @@
                 <onback condition="!$EXP[IsPlayingRecognizedContent] + $EXP[IsBingieViewsActive] + $EXP[IsTopMenuLayout] + [$EXP[IsCurrentWidgetSpotlight] | !Control.IsVisible(1508)]">900</onback>
                 <onup condition="$EXP[IsBingieViewsActive] + $EXP[IsTopMenuLayout] + $EXP[IsPlayingUnrecognizedContent]">SetProperty(KeepPlayingPreview,1,Home)</onup>
                 <onup condition="$EXP[IsBingieViewsActive] + $EXP[IsTopMenuLayout]">900</onup>
-                <include content="BingieSpotlightWidget" condition="[$PARAM[hub_home] | $EXP[IsBingieHubsActive]] + !Skin.HasSetting(DisableSpotlightContent)">
+                <include content="BingieSpotlightWidget" condition="[$PARAM[hub_home] | $PARAM[hub_1110] | $PARAM[hub_1111] | $PARAM[hub_1112] | $PARAM[hub_1113] | $PARAM[hub_1114] | $EXP[IsBingieHubsActive]] + !Skin.HasSetting(DisableSpotlightContent)">
                     <param name="widgetid" value="1508"/>
                 </include>
                 <include condition="$PARAM[hub_home]">skinshortcuts-template-Widgets</include>

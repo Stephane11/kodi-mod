@@ -13,6 +13,21 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 - Installable and updatable from its own Kodi repository (`repository.kodimod`, see README). After an update the skin rebuilds its menus from your saved menu data; settings are never touched.
 - Build scripts in `dev/`.
 
+## 0b. Version 2.2.6
+
+- **Movies and TV shows pages:** the spotlight shows again (it was never added on the hub pages), so the rows no longer stop halfway down the screen.
+- **Scrolling below a spotlight:** the rows slide up 130 px instead of 250, and the enlarged card moves with them, so it is no longer pushed against the top bar.
+- **Row titles:** "Fen Light+ - Movies" becomes "Movies" (also on the hub pages). A trailing "| list author" is dropped too. This runs at every start, so rows added later are cleaned as well.
+- **Watched button on the card:** a tick in a circle (outline = not watched, white = watched) instead of the eye. The + button always shows a +.
+- **Categories:** new source "Fen Light+ genre lists" (Skin settings → Categories). It is used automatically when there is no Kodi library. Each category opens Fen Light+'s TMDb genre list (anime: Fen Light+'s popular anime).
+- **My List:** shows two rows from your Trakt watchlist through Fen Light+ (Movies, TV Shows). "Add to My List" in the info screen adds to the Trakt watchlist. This is set once per profile, and can be switched off again in the skin settings.
+- **Notifications (bell):** `scripts/notifications.py` lists what comes out in the next 31 days:
+  - the next episode or new season of shows you watch, have watched or have on your watchlist;
+  - cinema and digital releases of films on your watchlist;
+  - the next film in a series you have watched a film of.
+  The data comes from Fen Light+'s Trakt cache and TMDb, using Fen Light+'s own TMDb key, and refreshes at most every 12 hours. A red badge on the bell counts releases you have not seen yet. Choosing one opens Fen Light+'s extras for it.
+- **Power button** at the right of the top bar: Kodi's power menu (Exit, Reboot, Power off).
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)
@@ -111,7 +126,7 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 ## Still to do
 
 - Not tested yet:
-  - pressing the eye button (it changes real Trakt history);
+  - pressing the watched (tick) button (it changes real Trakt history);
   - the Trailer button (it can't run on the PC because of the YouTube problem).
 - Next screens: Home bottom, Films (with the genre filter), New & Popular.
 - Copy the skin to the TV box.
