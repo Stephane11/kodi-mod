@@ -1,0 +1,23 @@
+# personal / local only
+_backup_*/
+captures/
+dev/out/
+*.zip
+
+# never commit Kodi user data or keys (they live in userdata/addon_data, outside this folder)
+addon_data/
+userdata/
+*.db
+api_keys.json
+access_manager.json
+fenlight_keys.py
+
+# python / OS noise
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# built zips (uploaded to GitHub Releases)
+dist/

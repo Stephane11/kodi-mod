@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<!-- BINGIE -->
+<addon id="skin.titan.bingie.mod.custom" version="2.2.4" name="BINGIE MOD Custom" provider-name="AchillesPunks, Matke (custom layout)">
+	<requires>
+		<import version="5.17.0" addon="xbmc.gui"/>
+		<import addon="script.bingie.helper" version="1.1.2"/>
+		<import addon="script.skinshortcuts" version="2.1.0"/>
+		<import addon="script.skin.helper.service" version="1.30.0"/>
+        <import addon="script.skin.helper.widgets" version="1.30.0"/>
+        <import addon="script.skin.helper.backgrounds" version="1.0.36"/>
+        <import addon="resource.images.skinbackgrounds.titanium" version="1.0.0"/>
+        <import addon="resource.images.skinicons.wide" version="1.0.5"/>
+        <import addon="resource.images.backgroundoverlays.basic" version="1.0.0"/>
+		<import addon="resource.images.studios.coloured" version="0.0.23" />
+		<import addon="plugin.video.themoviedb.helper" version="5.4.16" />
+		<import addon="plugin.program.autocompletion" version="2.1.2" />
+		<import addon="plugin.video.youtube" version="7.0.2.2" />
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="1920" height="1200" aspect="16:10" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="en_GB">BINGIE MOD... The new Bingie Mod skin for Kodi Omega.</summary>
+		<description>Personal fork of BINGIE MOD (AchillesPunks, Matke - https://github.com/AchillesPunks/skin.titan.bingie.mod) with a Netflix-web-style layout.</description>
+		<platform>all</platform>
+		<license>GPL v2.0</license>
+		<forum>https://forum.kodi.tv/showthread.php?tid=355993</forum>
+		<website>https://forum.kodi.tv/showthread.php?tid=355993</website>
+		<email></email>
+		<source>https://github.com/Stephane11/kodi-mod</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+			<screenshot>resources/screenshot000.jpg</screenshot>
+			<screenshot>resources/screenshot001.jpg</screenshot>
+			<screenshot>resources/screenshot002.jpg</screenshot>
+			<screenshot>resources/screenshot003.jpg</screenshot>
+			<screenshot>resources/screenshot004.jpg</screenshot>
+			<screenshot>resources/screenshot005.jpg</screenshot>
+			<screenshot>resources/screenshot006.jpg</screenshot>
+			<screenshot>resources/screenshot007.jpg</screenshot>
+			<screenshot>resources/screenshot008.jpg</screenshot>
+			<screenshot>resources/screenshot009.jpg</screenshot>
+		</assets>
+		<news>2.2.4: installable from repository.kodimod; menus are rebuilt automatically after an update.</news>
+	</extension>
+</addon>
+<addon id="repository.kodimod" name="Kodi Mod Repository" version="1.0.0" provider-name="Stephane11">
+	<extension point="xbmc.addon.repository" name="Kodi Mod Repository">
+		<dir>
+			<info compressed="false">https://raw.githubusercontent.com/Stephane11/kodi-mod/main/docs/addons.xml</info>
+			<checksum>https://raw.githubusercontent.com/Stephane11/kodi-mod/main/docs/addons.xml.md5</checksum>
+			<datadir zip="true">https://github.com/Stephane11/kodi-mod/releases/download/</datadir>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="en_GB">Kodi Mod Repository</summary>
+		<description lang="en_GB">Repository for BINGIE MOD Custom (skin.titan.bingie.mod.custom).</description>
+		<platform>all</platform>
+		<assets>
+			<icon>icon.png</icon>
+			<fanart>fanart.jpg</fanart>
+		</assets>
+	</extension>
+</addon>
+</addons>

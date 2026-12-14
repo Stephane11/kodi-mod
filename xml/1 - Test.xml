@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BINGIE -->
+
+
+
+
+<!-- Spotlight Buttons Bingie Home-->
+    <include name="Spotlight_Buttons">
+        <param name="spotlightid" default="1508"/>
+        <param name="top" default="0" />
+        <definition>
+		<control type="group">
+			<width>800</width>
+            <height>74</height>
+            <control type="grouplist">
+                <visible>Control.IsVisible($PARAM[spotlightid]) + Integer.IsGreater(Container($PARAM[spotlightid]).NumItems,0)</visible>
+                <visible>Control.HasFocus($PARAM[spotlightid]) | String.IsEqual(Container(77777).Position,0)</visible>
+                <orientation>horizontal</orientation>
+                <top>$PARAM[top]</top>
+                <width>800</width>
+                <height>64</height>
+				<left>1</left>
+                <itemgap>25</itemgap>
+                <control type="button">
+          <!-- PLAY Button Panel width -->
+					<description>Play</description>
+                    <height>100%</height>
+                    <width>auto</width>
+                    <textoffsetx>28</textoffsetx>
+                    <textwidth>auto</textwidth>
+                    <align>left</align>
+                    <textcolor>$VAR[SpotlightPlayTextButtonColor]</textcolor>
+                    <texturenofocus colordiffuse="$VAR[SpotlightPlayButtonColor]" border="10">diffuse/panel-spot.png</texturenofocus> 
+                    <font>Reg30</font>
+                    <label>[CAPITALIZE][B]      $LOCALIZE[208][/B][/CAPITALIZE]</label>
+                </control>
+                <!-- Info Button Panel width -->
+				<control type="button">
+                    <width>auto</width>
+                    <height>100%</height>
+                    <align>center</align>
+					<textwidth>auto</textwidth> 
+					<textoffsetx>28</textoffsetx>
+                    <textcolor>$VAR[SpotlightInfoTextButtonColor]</textcolor>
+                    <texturenofocus colordiffuse="$VAR[SpotlightInfoButtonColor]" border="10">diffuse/panel-spot.png</texturenofocus>
+					<font>Reg30</font>
+                    <label>[B]$LOCALIZE[31838][/B]</label>
+                </control>
+            </control>
+			<control type="image">
+			<posx>30</posx>
+			<posy>30</posy>
+            <width>24</width>
+            <height>24</height>
+			<texture colordiffuse="$VAR[SpotlightPlayTextButtonColor]">dialogs/videoinfo/info/play.png</texture>
+			</control>
+		</control>
+        </definition>
+    </include>
+
+    <!-- Play Button Spotlight Color -->
+    <variable name="SpotlightPlayButtonColor">
+        <value condition="!String.IsEmpty(Window(Home).Property(spotlightinfo))">cc707070</value>
+        <value>ffffffff</value>
+    </variable>
+    <!-- Spotlight Info Button Color -->
+	<variable name="SpotlightInfoButtonColor">
+        <value condition="!String.IsEmpty(Window(Home).Property(spotlightinfo))">ffffffff</value>
+        <value>80707070</value>
+    </variable>
+    <!-- Spotlight Play Text Button Color -->
+    <variable name="SpotlightPlayTextButtonColor">
+        <value condition="!String.IsEmpty(Window(Home).Property(spotlightinfo))">ffffffff</value>
+        <value>ff000000</value>
+    </variable>
+    <!-- Spotlight Info Text Button Color -->
+	<variable name="SpotlightInfoTextButtonColor">
+        <value condition="String.IsEmpty(Window(Home).Property(spotlightinfo))">ffffffff</value>
+        <value>ff000000</value>
+    </variable>
+	<!-- Logon Button Color -->
+	<variable name="LogonColor">
+        <value condition="Control.HasFocus(10034)">ff000000</value>
+        <value condition="!Control.HasFocus(10034)">ffffffff</value>
+    </variable>

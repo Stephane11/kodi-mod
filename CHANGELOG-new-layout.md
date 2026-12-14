@@ -1,0 +1,117 @@
+# BINGIE MOD: new Netflix-style layout, changelog
+
+Session of 14 Dec 2026. Built from the screenshots in `captures/`; greyed-out parts of the designs were deliberately not built.
+Tested on Kodi 21 (Omega).
+
+To go back to the old layout: Skin settings → Home menu → "Use classic side menu (instead of top menu bar)".
+
+---
+
+## 0. Packaging (later the same day)
+
+- Own add-on id `skin.titan.bingie.mod.custom` ("BINGIE MOD Custom"), so the Bingie repository can't update over it. On first load it takes over each profile's settings, menus and widgets from `skin.titan.bingie.mod`.
+- Installable and updatable from its own Kodi repository (`repository.kodimod`, see README). After an update the skin rebuilds its menus from your saved menu data; settings are never touched.
+- Build scripts in `dev/`.
+
+## 1. Home top: top bar and hero card
+
+**Top menu bar** (replaces the left side menu)
+- Horizontal bar with your existing menu items (Home, New & Popular, TV shows, Movies, Categories, My List).
+- The current page sits in a grey pill; the focused item turns white with dark text. Pills fit each word; the text is smaller (22) and the current page is bold.
+- Dark blue-grey gradient background taken from the design.
+- Right-hand icons:
+  - **Search** (magnifier): runs your Search menu entry (Fen Light+ search).
+  - **Bell**: opens the Kodi Log Viewer add-on if it is installed, otherwise Kodi's Event log.
+  - **Settings** (gear): opens Kodi's Settings.
+  - **Profile avatar**: see section 5.
+- Up from the hero goes to the bar and lands on the current page. Back from a row goes to the hero first, then to the bar. Left on the hero no longer opens a menu.
+- The bar stays visible while you browse the rows.
+
+**Hero card**
+- Rounded card inset from the screen edges, showing the fanart or the trailer. The trailer can't have rounded corners in Kodi, so its corners are covered with pieces in the background colour.
+- The left shade is lighter and the card has a faint rounded outline, so all four sides show against the black page.
+- Bottom left:
+  - the clear logo (smaller);
+  - the info line: Series/Film • genre • year • episodes or runtime • coloured age-rating circle;
+  - the description, up to 3 lines;
+  - rounded Play / More Info buttons (50 high, More Info without an icon). The selected button gets a white outline.
+- Bottom right:
+  - the ratings row (kept from the classic layout);
+  - the "Recently added", "New Season" and "No. X in Series/Films" badges.
+- Top right: a mute indicator while a trailer plays.
+- Removed from Home: plot/awards line in the old position, the side menu, the separate age-rating box, the clock/weather at the top, and the classic "BINGIE MOD" corner logo over the rows.
+- If there is no video library at all, the hero shows TMDb trending movies instead of staying empty.
+
+**Other screens on the top bar**
+- TV shows, Movies, New & Popular, My List and your custom hubs share the Home layout, so they have the bar and the hero too.
+- **Categories:** the top bar replaces the side menu; the genre list sits lower so the bar doesn't cover it.
+- **Search:** the top bar replaces the side menu; the keyboard, suggestions and results moved under the bar. Up from the keyboard's top row, or Back, reaches the bar.
+- Live TV is unchanged (you don't use it).
+
+## 2. Home middle: rows and cards
+
+- All rows use wide 16:9 cards with rounded corners and the title logo (logo drawn over the fanart when there is no landscape art). The focused card gets a white outline and a slight zoom.
+- Smaller, white, bold row titles; plain dark (#141414) background.
+- Moving Down from the hero slides the hero away and the rows sit right under the bar.
+- **Badges on cards and on the hero**
+  - **Recently Added** (red label at the bottom of the card): release date within the last 31 days. For series, the show first aired in that window.
+  - **New Season**: the show's latest season (2 or higher) first aired in the last 31 days. A small script, `scripts/topmenu_helper.py`, reads the dates from Fen Light+'s cache read-only each time Home opens.
+  - **TOP 10** (red corner tag) and the hero's **"No. X in Series/Films"**: from Fen Light+'s Trakt "Trending UK" lists.
+- **Numbered Top 10 rows** at the end of Home: "Top 10 Series in the UK Today" and "Top 10 Films in the UK Today", with big outlined numbers next to the posters.
+- **Watched indicators** (added later in the session):
+  - **✓ in a circle**, top right: watched (Fen Light+/Trakt play count).
+  - **Percentage in a circle**, top right: part watched. For films and episodes it's how far through you are; for shows, the share of aired episodes watched. It replaced the thin red progress bar.
+
+## 3. Enlarged card (on hover)
+
+- Resting on a row card for about 1 second shows a bigger card (480 wide, about 17% bigger than the first version). It shows a **still image** with the title logo; nothing plays by itself.
+- Meta line: **IMDb badge + rating** (replaced "Film"/"Series"), age-rating pill, seasons/episodes or running time, an HD box, then the genres.
+  - The IMDb score comes from TMDbHelper (your OMDb/MDBList keys).
+- **OK on a row card opens the card's buttons.** Left/Right moves between them; Back, Up, Down or Left (from the first button) returns to the row.
+  - **Play**: the title's normal action (Fen Light+ finds a source and plays).
+  - **Trailer**: plays the trailer inside the card's picture; press again to stop. Leaving the card also stops it. Only shown when there is a trailer.
+  - **+**: opens the context menu (Fen Light+ Trakt Manager etc.). Shows a **✓** instead when you are browsing one of your own lists (watchlist, collection, My Lists, favourites).
+  - **Eye** (replaced the thumbs-up): marks the title watched or unwatched through Fen Light+, which sends it to Trakt (Fen's "Watched Indicators" is set to Trakt). Grey eye = not watched, white eye = watched. A whole show asks for confirmation first. Fen then refreshes the rows.
+  - **More (⌄)**: opens the info page.
+- Playing a title from the new rows is now two presses (OK, then Play). Search screens and the classic layout still open the info page on OK.
+- Removed: the automatic trailer after 2 seconds, `xml/Timers.xml`, and its skin setting "Play trailers in the enlarged card".
+
+## 4. Fixes along the way
+
+- **Hubs showing Home's rows** (e.g. Movies on the first open after starting Kodi): each hub now tells the skin which hub it is.
+- **Top 10 pop-ups blocking the remote** (TMDbHelper's Trakt sync prompts): the Top 10 lists no longer go through TMDbHelper's Trakt routes.
+- **TMDbHelper ratings on Home rows**: an original skin line (`SetWidgetProps` in `xml/IncludesFunctions.xml`) gave TMDbHelper the word "Home" instead of the row's id, so no ratings were fetched for focused row items. Fixed.
+- **"New Season" count dropping to 0** after the first run in a session (Kodi's Python date parsing): dates are now parsed by hand.
+
+## 5. Profiles
+
+- The avatar at the top right opens a menu with the other profiles, "Manage Profiles" and "Switch profile".
+- A **"Who's watching?"** screen appears on start once there are 2+ profiles and the login screen is turned on.
+- The first time a new profile loads, it copies from your main profile:
+  - the skin settings, home menus and widgets;
+  - Fen Light+ with your debrid accounts, but **Trakt logged out** (each profile has its own Trakt);
+  - the YouTube settings.
+- It also skips the Bingie welcome wizard and rebuilds the menus (the menu add-on keeps its build record in the main profile, so the script clears it first).
+- **Hubs are shared:** every time another profile loads, it takes the hubs from the main profile.
+- When creating a profile on the TV box, set **Media info to "Shared"**. With separate media info Kodi disables all add-ons in that profile, including this skin.
+
+## 6. Files
+
+- **New:**
+  - `xml/IncludesTopMenu.xml` (the whole new layout; most of it is generated by scripts kept outside the skin);
+  - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup);
+  - `media/topmenu/` (61 PNG images).
+- **Edited:**
+  - `xml/Home.xml`, `Includes.xml`, `IncludesAnimations.xml`, `IncludesBingie.xml`, `IncludesFunctions.xml`, `IncludesHomeBingie.xml`, `IncludesHomeWidgets.xml`, `IncludesHubs.xml`, `IncludesSkinSettings.xml` and `LoginScreen.xml`;
+  - `Custom_1101_StartUp.xml`, `Custom_1109_BingieSearch.xml`, `Custom_1110`–`1115` hub windows and `Custom_1119_Category2_Hub.xml`;
+  - `language/resource.language.en_gb/strings.po`.
+- **Deleted:** `xml/Timers.xml`.
+- **Originals** are in `_backup_2026-12-14_before_topmenu/`.
+
+## Still to do
+
+- Not tested yet:
+  - pressing the eye button (it changes real Trakt history);
+  - the Trailer button (it can't run on the PC because of the YouTube problem).
+- Next screens: Home bottom, Films (with the genre filter), New & Popular.
+- Copy the skin to the TV box.

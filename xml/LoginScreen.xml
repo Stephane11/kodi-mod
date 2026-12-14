@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Who's watching?" profile picker (Kodi shows it on start when Settings > Profiles > "Show login screen on startup" is on,
+     and from the top bar's profile menu > Switch profile). Profiles without a picture get a coloured tile by position. -->
+<window>
+    <defaultcontrol always="true">52</defaultcontrol>
+    <controls>
+        <control type="image">
+            <include>FullscreenDimensions</include>
+            <texture colordiffuse="FF141414">colors/color_white.png</texture>
+        </control>
+        <control type="label" id="2">
+            <visible>false</visible>
+        </control>
+        <control type="label">
+            <top>300</top>
+            <width>1920</width>
+            <height>70</height>
+            <align>center</align>
+            <font>Reg46</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>320264</label>
+        </control>
+        <control type="list" id="52">
+            <left>0</left>
+            <top>420</top>
+            <width>1920</width>
+            <height>290</height>
+            <orientation>horizontal</orientation>
+                    <animation effect="slide" end="830,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,1)">Conditional</animation>
+                    <animation effect="slide" end="700,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,2)">Conditional</animation>
+                    <animation effect="slide" end="570,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,3)">Conditional</animation>
+                    <animation effect="slide" end="440,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,4)">Conditional</animation>
+                    <animation effect="slide" end="310,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,5)">Conditional</animation>
+                    <animation effect="slide" end="180,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,6)">Conditional</animation>
+                    <animation effect="slide" end="50,0" time="0" condition="Integer.IsEqual(Container(52).NumItems,7)">Conditional</animation>
+            <onleft>noop</onleft>
+            <onright>noop</onright>
+            <ondown>10035</ondown>
+            <onback>ActivateWindow(Home)</onback>
+            <scrolltime tween="cubic" easing="out">300</scrolltime>
+            <itemlayout width="260" height="290">
+                        <control type="image">
+                            <left>30</left>
+                            <top>12</top>
+                            <width>200</width>
+                            <height>200</height>
+                            <texture background="true" diffuse="topmenu/avatar_mask.png">$VAR[LoginAvatar]</texture>
+                            <aspectratio scalediffuse="false">scale</aspectratio>
+                        </control>
+
+                        <control type="label">
+                            <top>234</top>
+                            <width>260</width>
+                            <height>40</height>
+                            <font>Reg28</font>
+                            <align>center</align>
+                            <textcolor>FF808080</textcolor>
+                            <label>$INFO[ListItem.Label]</label>
+                        </control>
+            </itemlayout>
+            <focusedlayout width="260" height="290">
+                        <control type="image">
+                            <left>30</left>
+                            <top>12</top>
+                            <width>200</width>
+                            <height>200</height>
+                            <texture background="true" diffuse="topmenu/avatar_mask.png">$VAR[LoginAvatar]</texture>
+                            <aspectratio scalediffuse="false">scale</aspectratio>
+                        </control>
+                        <control type="image">
+                            <left>21</left>
+                            <top>3</top>
+                            <width>218</width>
+                            <height>218</height>
+                            <texture border="14">topmenu/avatar_ring.png</texture>
+                            <visible>Control.HasFocus(52)</visible>
+                        </control>
+                        <control type="label">
+                            <top>234</top>
+                            <width>260</width>
+                            <height>40</height>
+                            <font>Reg28</font>
+                            <align>center</align>
+                            <textcolor>FFFFFFFF</textcolor>
+                            <label>$INFO[ListItem.Label]</label>
+                        </control>
+            </focusedlayout>
+        </control>
+        <!-- Manage Profiles -->
+        <control type="button" id="10035">
+            <left>810</left>
+            <top>760</top>
+            <width>300</width>
+            <height>58</height>
+            <onup>52</onup>
+            <onback>ActivateWindow(Home)</onback>
+            <label>320261</label>
+            <font>Reg24</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FF808080</textcolor>
+            <focusedcolor>FF141414</focusedcolor>
+            <texturefocus border="8" colordiffuse="FFFFFFFF">topmenu/round8.png</texturefocus>
+            <texturenofocus border="10" colordiffuse="FF808080">topmenu/hc_box.png</texturenofocus>
+            <onclick>ActivateWindow(profiles)</onclick>
+        </control>
+    </controls>
+</window>

@@ -1,0 +1,2277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BINGIE MOD - Top menu bar + hero card layout ("new layout").
+     Active when $EXP[IsTopMenuLayout] is true (default). Classic side menu: Skin setting BingieClassicSideMenu.
+     Textures live as loose files in media/topmenu/ (outside Textures.xbt). -->
+<includes>
+
+    <!-- Card geometry (1080p coords). Children are placed relative to the card. -->
+    <constant name="tophero_left">40</constant>
+    <constant name="tophero_top">84</constant>
+    <constant name="tophero_width">1840</constant>
+    <constant name="tophero_height">800</constant>
+
+    <!-- ============================================================ -->
+    <!-- TOP MENU BAR                                                  -->
+    <!-- ============================================================ -->
+    <!-- visibility: Home/hubs show the bar with the hero only; other screens (e.g. Categories) pass "true".
+         solidbg: page-colour bar (Home/hubs) or a soft gradient over artwork (Categories). -->
+    <include name="BingieTopMenuBar">
+        <param name="visibility" default="true" />
+        <param name="solidbg" default="true" />
+        <param name="downfocus" default="77777" />
+        <definition>
+        <control type="group" id="9100">
+            <visible>![Window.IsActive(virtualkeyboard) + !Window.IsActive(1109)]</visible>
+            <!-- always shown (sticky bar, like the design) -->
+            <visible>$PARAM[visibility]</visible>
+            <include>HideWindowOnStartupAndDialogInfoLoad</include>
+            <animation effect="slide" start="0,-90" end="0,0" time="250" tween="cubic" easing="out">Visible</animation>
+            <animation effect="slide" start="0,0" end="0,-90" time="200" tween="cubic" easing="in">Hidden</animation>
+            <top>0</top>
+            <left>0</left>
+            <width>1920</width>
+            <height>tophero_top</height>
+
+            <!-- while the rows have focus: page-colour band so rows scrolling up disappear under the bar -->
+            <control type="image">
+                <visible>$PARAM[solidbg] + !$EXP[IsCurrentWidgetSpotlight] + !ControlGroup(9100).HasFocus()</visible>
+                <width>1920</width>
+                <height>112</height>
+                <texture colordiffuse="FF141414">colors/color_white.png</texture>
+            </control>
+            <!-- bar background: dark blue-grey gradient (colours sampled from the design) -->
+            <control type="image">
+                <visible>$PARAM[solidbg]</visible>
+                <width>1920</width>
+                <height>76</height>
+                <texture>topmenu/topbar_bg.png</texture>
+            </control>
+            <control type="image">
+                <visible>!$PARAM[solidbg]</visible>
+                <width>1920</width>
+                <height>160</height>
+                <texture colordiffuse="E6000000">topmenu/topbar_shade.png</texture>
+            </control>
+
+            <!-- Data only: the skinshortcuts main menu (id 900 = <menucontrol>), kept off screen.
+                 Anything that focuses 900 (Up from the rows, Menu key, hub code) is sent on to the active nav button. -->
+            <control type="list" id="900">
+                <left>-3000</left>
+                <top>0</top>
+                <width>10</width>
+                <height>10</height>
+                <orientation>horizontal</orientation>
+                <onfocus>SetFocus($VAR[TopMenuNavFocusId])</onfocus>
+                <itemlayout width="1" height="1" />
+                <focusedlayout width="1" height="1" />
+                <include condition="$EXP[IsBingieViewsActive]">MainMenuContent</include>
+            </control>
+
+            <!-- Nav: one auto-width pill button per main-menu item (generated: TopMenuNavButtons) -->
+            <control type="grouplist" id="9105">
+                <left>40</left>
+                <top>17</top>
+                <width>1380</width>
+                <height>50</height>
+                <orientation>horizontal</orientation>
+                <itemgap>9</itemgap>
+                <scrolltime tween="cubic" easing="out">200</scrolltime>
+                <onup>noop</onup>
+                <onleft>noop</onleft>
+                <onright>9102</onright>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>$PARAM[downfocus]</onback>
+                <include content="TopMenuNavButtons">
+                    <param name="downfocus" value="$PARAM[downfocus]" />
+                </include>
+            </control>
+
+            <!-- Right side: search + notifications (log) + settings + profile -->
+            <control type="grouplist" id="9101">
+                <right>40</right>
+                <top>14</top>
+                <width>380</width>
+                <height>56</height>
+                <orientation>horizontal</orientation>
+                <align>right</align>
+                <itemgap>14</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <onup>noop</onup>
+                <onleft>9105</onleft>
+                <onright>noop</onright>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>$PARAM[downfocus]</onback>
+                <include content="TopMenuIconButton">
+                    <param name="id" value="9102" />
+                    <param name="icon" value="topmenu/search.png" />
+                    <param name="iconsize" value="30" />
+                    <param name="iconpos" value="13" />
+                    <param name="downfocus" value="$PARAM[downfocus]" />
+                    <param name="onleft" value="9105" />
+                    <param name="onright" value="9103" />
+                    <param name="onclick" value="$VAR[TopMenuSearchAction]" />
+                </include>
+                <include content="TopMenuIconButton">
+                    <param name="id" value="9103" />
+                    <param name="icon" value="topmenu/bell.png" />
+                    <param name="iconsize" value="32" />
+                    <param name="iconpos" value="12" />
+                    <param name="downfocus" value="$PARAM[downfocus]" />
+                    <param name="onleft" value="9102" />
+                    <param name="onright" value="9104" />
+                    <param name="onclick" value="noop" />
+                    <param name="logviewer" value="true" />
+                </include>
+                <include content="TopMenuIconButton">
+                    <param name="id" value="9104" />
+                    <param name="icon" value="topmenu/settings.png" />
+                    <param name="iconsize" value="32" />
+                    <param name="iconpos" value="12" />
+                    <param name="downfocus" value="$PARAM[downfocus]" />
+                    <param name="onleft" value="9103" />
+                    <param name="onright" value="9106" />
+                    <param name="onclick" value="ActivateWindow(Settings)" />
+                </include>
+                <!-- profile avatar: opens the profile menu below -->
+                <control type="group">
+                    <width>56</width>
+                    <height>56</height>
+                    <control type="button" id="9106">
+                        <width>56</width>
+                        <height>56</height>
+                        <label />
+                        <texturefocus />
+                        <texturenofocus />
+                        <onup>noop</onup>
+                        <onright>noop</onright>
+                        <onleft>9104</onleft>
+                        <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                        <ondown>$PARAM[downfocus]</ondown>
+                        <onback>$PARAM[downfocus]</onback>
+                        <onclick>SetProperty(TopProfileMenu,1,Home)</onclick>
+                        <onclick>SetFocus(9131)</onclick>
+                    </control>
+                    <control type="image">
+                        <left>8</left>
+                        <top>8</top>
+                        <width>40</width>
+                        <height>40</height>
+                        <texture background="true" diffuse="topmenu/avatar_mask.png" fallback="topmenu/avatars/1.png">$VAR[TopMenuProfileAvatar]</texture>
+                        <aspectratio scalediffuse="false">scale</aspectratio>
+                    </control>
+                    <control type="image">
+                        <left>4</left>
+                        <top>4</top>
+                        <width>48</width>
+                        <height>48</height>
+                        <texture border="10">topmenu/avatar_ring.png</texture>
+                        <visible>Control.HasFocus(9106)</visible>
+                    </control>
+                </control>
+            </control>
+            <include>TopMenuProfileMenu</include>
+        </control>
+        </definition>
+    </include>
+
+    <!-- profile menu (opened from the avatar). Profile list comes from scripts/topmenu_helper.py (profiles.xml). -->
+    <variable name="TopMenuProfileAvatar">
+        <!-- the helper's value = the profile picture set in Kodi, else a coloured tile (System.ProfileThumb falls back to the skin's DefaultUser image) -->
+        <value condition="!String.IsEmpty(Window(Home).Property(TopMenu.ProfileAvatar))">$INFO[Window(Home).Property(TopMenu.ProfileAvatar)]</value>
+        <value>topmenu/avatars/1.png</value>
+    </variable>
+    <variable name="LoginAvatar">
+        <value condition="!String.IsEmpty(ListItem.Icon) + !String.Contains(ListItem.Icon,DefaultUser) + !String.Contains(ListItem.Icon,unknown-user)">$INFO[ListItem.Icon]</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,1)">topmenu/avatars/1.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,2)">topmenu/avatars/2.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,3)">topmenu/avatars/3.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,4)">topmenu/avatars/4.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,5)">topmenu/avatars/5.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,6)">topmenu/avatars/6.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,7)">topmenu/avatars/7.png</value>
+        <value condition="Integer.IsEqual(ListItem.CurrentItem,8)">topmenu/avatars/8.png</value>
+        <value>topmenu/avatars/1.png</value>
+    </variable>
+    <include name="TopMenuProfileMenu">
+        <control type="group" id="9130">
+            <visible>Control.HasFocus(9131) | String.IsEqual(Window(Home).Property(TopProfileMenu),1)</visible>
+            <right>40</right>
+            <top>78</top>
+            <width>360</width>
+            <height>700</height>
+            <animation effect="fade" start="0" end="100" time="150">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="100">Hidden</animation>
+            <control type="image">
+                <right>18</right>
+                <top>-10</top>
+                <width>20</width>
+                <height>12</height>
+                <texture colordiffuse="F2101010">topmenu/caret.png</texture>
+            </control>
+            <control type="list" id="9131">
+                <width>360</width>
+                <height>700</height>
+                <orientation>vertical</orientation>
+                <onup>noop</onup>
+                <onleft>noop</onleft>
+                <onright>noop</onright>
+                <onback>ClearProperty(TopProfileMenu,Home)</onback>
+                <onback>SetFocus(9106)</onback>
+                <onunfocus>ClearProperty(TopProfileMenu,Home)</onunfocus>
+                <itemlayout width="360" height="64">
+                    <control type="image">
+                        <texture colordiffuse="F2101010">colors/color_white.png</texture>
+                    </control>
+                    <include>TopMenuProfileMenuItem</include>
+                </itemlayout>
+                <focusedlayout width="360" height="64">
+                    <control type="image">
+                        <texture colordiffuse="F2101010">colors/color_white.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>4</left>
+                        <top>2</top>
+                        <width>352</width>
+                        <height>60</height>
+                        <texture colordiffuse="33FFFFFF" border="8">topmenu/round8.png</texture>
+                    </control>
+                    <include>TopMenuProfileMenuItem</include>
+                </focusedlayout>
+                <content>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.1.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.1.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.1.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.1.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.1.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.2.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.2.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.2.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.2.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.2.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.3.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.3.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.3.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.3.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.3.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.4.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.4.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.4.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.4.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.4.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.5.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.5.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.5.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.5.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.5.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.6.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.6.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.6.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.6.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.6.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.7.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.7.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.7.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.7.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.7.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$INFO[Window(Home).Property(TopMenu.Profile.8.Name)]</label>
+                        <icon>$INFO[Window(Home).Property(TopMenu.Profile.8.Avatar)]</icon>
+                        <property name="kind">profile</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>LoadProfile("$INFO[Window(Home).Property(TopMenu.Profile.8.Name)]",prompt)</onclick>
+                        <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.8.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.8.Name),System.ProfileName)</visible>
+                    </item>
+                    <item>
+                        <label>$LOCALIZE[320261]</label>
+                        <icon>topmenu/edit.png</icon>
+                        <property name="kind">action</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>ActivateWindow(profiles)</onclick>
+                    </item>
+                    <item>
+                        <label>$LOCALIZE[320262]</label>
+                        <icon>topmenu/switch.png</icon>
+                        <property name="kind">action</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>System.LogOff</onclick>
+                    </item>
+                </content>
+            </control>
+        </control>
+    </include>
+    <include name="TopMenuProfileMenuItem">
+        <control type="image">
+            <left>18</left>
+            <top>12</top>
+            <width>40</width>
+            <height>40</height>
+            <texture background="true" diffuse="topmenu/avatar_mask.png">$INFO[ListItem.Icon]</texture>
+            <aspectratio scalediffuse="false">scale</aspectratio>
+            <visible>String.IsEqual(ListItem.Property(kind),profile)</visible>
+        </control>
+        <control type="image">
+            <left>26</left>
+            <top>20</top>
+            <width>24</width>
+            <height>24</height>
+            <texture>$INFO[ListItem.Icon]</texture>
+            <visible>!String.IsEqual(ListItem.Property(kind),profile)</visible>
+        </control>
+        <control type="label">
+            <left>74</left>
+            <width>270</width>
+            <height>64</height>
+            <font>Reg22</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Label]</label>
+        </control>
+    </include>
+
+    <!-- one round icon button for the top bar -->
+    <include name="TopMenuIconButton">
+        <param name="iconsize" default="30" />
+        <param name="iconpos" default="13" />
+        <param name="logviewer" default="false" />
+        <param name="downfocus" default="77777" />
+        <definition>
+            <control type="group">
+                <width>56</width>
+                <height>56</height>
+                <control type="button" id="$PARAM[id]">
+                    <width>56</width>
+                    <height>56</height>
+                    <label />
+                    <texturefocus colordiffuse="FFFFFFFF">topmenu/circle.png</texturefocus>
+                    <texturenofocus />
+                    <onup>noop</onup>
+                    <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                    <ondown>$PARAM[downfocus]</ondown>
+                    <onback>$PARAM[downfocus]</onback>
+                    <onleft>$PARAM[onleft]</onleft>
+                    <onright>$PARAM[onright]</onright>
+                    <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                    <onclick condition="!$PARAM[logviewer]">$PARAM[onclick]</onclick>
+                    <!-- bell: log viewer add-on if installed, otherwise Kodi's Event log -->
+                    <onclick condition="$PARAM[logviewer] + System.HasAddon(script.logviewer)">RunAddon(script.logviewer)</onclick>
+                    <onclick condition="$PARAM[logviewer] + !System.HasAddon(script.logviewer)">ActivateWindow(eventlog)</onclick>
+                </control>
+                <control type="image">
+                    <left>$PARAM[iconpos]</left>
+                    <top>$PARAM[iconpos]</top>
+                    <width>$PARAM[iconsize]</width>
+                    <height>$PARAM[iconsize]</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture colordiffuse="FFFFFFFF">$PARAM[icon]</texture>
+                    <visible>!Control.HasFocus($PARAM[id])</visible>
+                </control>
+                <control type="image">
+                    <left>$PARAM[iconpos]</left>
+                    <top>$PARAM[iconpos]</top>
+                    <width>$PARAM[iconsize]</width>
+                    <height>$PARAM[iconsize]</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture colordiffuse="FF141414">$PARAM[icon]</texture>
+                    <visible>Control.HasFocus($PARAM[id])</visible>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- ============================================================ -->
+    <!-- HERO CARD (spotlight)                                         -->
+    <!-- ============================================================ -->
+
+    <!-- Background part: fanart / trailer + shade + rounded corners. Goes where the old fullscreen spotlight BG was. -->
+    <include name="TopHeroCardBackground">
+        <control type="group">
+            <visible>$EXP[IsCurrentWidgetSpotlight]</visible>
+            <animation effect="fade" start="0" end="100" time="300">Visible</animation>
+
+            <!-- fanart, cropped to the card -->
+            <control type="image">
+                <visible>!Player.HasVideo</visible>
+                <left>tophero_left</left>
+                <top>tophero_top</top>
+                <width>tophero_width</width>
+                <height>tophero_height</height>
+                <fadetime>350</fadetime>
+                <aspectratio aligny="top">scale</aspectratio>
+                <texture background="true">$VAR[BingieSpotlightBackground]</texture>
+                <animation effect="fade" start="0" end="100" time="1200">Visible</animation>
+            </control>
+
+            <!-- trailer: 16:9 window as wide as the card, vertically centred on it.
+                 The overflow above/below is covered by the top bar and by the mask below. -->
+            <include content="Preview_Window">
+                <param name="id" value="90010" />
+                <param name="visibility" value="$EXP[IsPlayingUnrecognizedContent]" />
+                <param name="top" value="-33" />
+                <param name="right" value="40" />
+                <param name="width" value="1840" />
+                <param name="height" value="1035" />
+                <param name="overlaywidth" value="1840" />
+                <param name="overlayheight" value="1035" />
+                <param name="isFullscreen" value="true" />
+                <param name="overlay_animation" value="Bingie_Trailer_Fullscreen_Overlay_Anim" />
+            </include>
+            <!-- mask under the rows (page colour) -->
+            <control type="image">
+                <left>0</left>
+                <top>884</top>
+                <width>1920</width>
+                <height>196</height>
+                <texture colordiffuse="$VAR[BingiePanelColor]">colors/color_white.png</texture>
+            </control>
+
+            <!-- legibility shade (left + bottom) -->
+            <control type="image">
+                <left>tophero_left</left>
+                <top>tophero_top</top>
+                <width>tophero_width</width>
+                <height>tophero_height</height>
+                <texture>topmenu/hero_shade.png</texture>
+            </control>
+            <!-- rounded corners: page colour outside the rounded rect -->
+            <control type="image">
+                <left>tophero_left</left>
+                <top>tophero_top</top>
+                <width>tophero_width</width>
+                <height>tophero_height</height>
+                <texture colordiffuse="$VAR[BingiePanelColor]">topmenu/hero_frame.png</texture>
+            </control>
+            <!-- faint edge so the card outline stays visible where the artwork is dark -->
+            <control type="image">
+                <left>tophero_left</left>
+                <top>tophero_top</top>
+                <width>tophero_width</width>
+                <height>tophero_height</height>
+                <texture colordiffuse="2EFFFFFF">topmenu/hero_border.png</texture>
+            </control>
+        </control>
+    </include>
+
+    <!-- Foreground part: logo, info line, buttons, badges, ratings, mute. -->
+    <include name="TopHeroCardDetails">
+        <control type="group">
+            <visible>$EXP[IsCurrentWidgetSpotlight] + !Window.IsActive(DialogVideoInfo.xml)</visible>
+            <left>tophero_left</left>
+            <top>tophero_top</top>
+            <width>tophero_width</width>
+            <height>tophero_height</height>
+            <animation effect="fade" start="0" end="100" time="300">Visible</animation>
+
+            <!-- loading -->
+            <control type="group">
+                <left>-81</left>
+                <bottom>60</bottom>
+                <height>83</height>
+                <include content="SpotlightLoadingSpinner">
+                    <param name="visibility" value="true" />
+                </include>
+            </control>
+
+            <!-- Left column (positions inside the 800px card, proportions from the design) -->
+            <control type="group">
+                <visible>!Skin.HasSetting(DisableSpotlightContent)</visible>
+                <visible>Integer.IsGreater(Container(1508).NumItems,0)</visible>
+                <left>56</left>
+                <top>0</top>
+                <width>1100</width>
+                <height>tophero_height</height>
+                <animation effect="fade" start="0" end="100" time="250" reversible="false">VisibleChange</animation>
+
+                <!-- clear logo -->
+                <control type="image" id="150886">
+                    <left>0</left>
+                    <top>330</top>
+                    <width>560</width>
+                    <height>180</height>
+                    <fadetime>350</fadetime>
+                    <aspectratio align="left" aligny="bottom">keep</aspectratio>
+                    <texture background="true" fallback="colors/color_transparent.png">$VAR[BingieSpotlightLogo]</texture>
+                </control>
+                <!-- title text when there is no logo -->
+                <control type="textbox">
+                    <visible>String.EndsWith(Control.GetLabel(150886),color_transparent.png) | String.IsEmpty(Control.GetLabel(150886))</visible>
+                    <left>0</left>
+                    <top>330</top>
+                    <width>900</width>
+                    <height>180</height>
+                    <align>left</align>
+                    <aligny>bottom</aligny>
+                    <font>Title2</font>
+                    <textcolor>$INFO[Skin.String(BingieLabelTextColor)]</textcolor>
+                    <label>[B]$VAR[BingieSpotlightTitle][/B]</label>
+                </control>
+
+                <!-- info line: Series • Thriller • 2026 • 7 Episodes • (15) -->
+                <control type="grouplist">
+                    <left>0</left>
+                    <top>526</top>
+                    <width>1100</width>
+                    <height>40</height>
+                    <orientation>horizontal</orientation>
+                    <itemgap>0</itemgap>
+                    <usecontrolcoords>true</usecontrolcoords>
+                    <control type="label">
+                        <width>auto</width>
+                        <height>40</height>
+                        <aligny>center</aligny>
+                        <font>Bold22</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <shadowcolor>66000000</shadowcolor>
+                        <label>$VAR[TopHeroType]$INFO[Container(1508).ListItem.Genre,[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[Container(1508).ListItem.Year,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopHeroLength,[COLOR 80FFFFFF]  •  [/COLOR],]</label>
+                    </control>
+                    <control type="label">
+                        <visible>!String.IsEmpty(Container(1508).ListItem.Mpaa)</visible>
+                        <width>auto</width>
+                        <height>40</height>
+                        <aligny>center</aligny>
+                        <font>Bold22</font>
+                        <label>[COLOR 80FFFFFF]  •  [/COLOR]</label>
+                    </control>
+                    <!-- age rating (round for short codes) -->
+                    <control type="button">
+                        <visible>!String.IsEmpty(Container(1508).ListItem.Mpaa)</visible>
+                        <top>3</top>
+                        <width min="34">auto</width>
+                        <height>34</height>
+                        <textoffsetx>8</textoffsetx>
+                        <align>center</align>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <focusedcolor>FFFFFFFF</focusedcolor>
+                        <texturenofocus border="17" colordiffuse="$VAR[TopHeroMPAAColor]">topmenu/pill34.png</texturenofocus>
+                        <texturefocus border="17" colordiffuse="$VAR[TopHeroMPAAColor]">topmenu/pill34.png</texturefocus>
+                        <label>$VAR[TopHeroMPAA]</label>
+                    </control>
+                </control>
+
+                <!-- description (3 lines max) -->
+                <control type="textbox">
+                    <left>0</left>
+                    <top>578</top>
+                    <width>860</width>
+                    <height>94</height>
+                    <align>left</align>
+                    <font>Reg22</font>
+                    <textcolor>E6FFFFFF</textcolor>
+                    <shadowcolor>66000000</shadowcolor>
+                    <label>$INFO[Container(1508).ListItem.Plot]</label>
+                </control>
+
+                <!-- Play / More Info (design: white "Play" pill with icon, grey "More Info" pill, no icon) -->
+                <control type="group">
+                    <left>0</left>
+                    <top>694</top>
+                    <width>600</width>
+                    <height>50</height>
+                    <visible>Control.IsVisible(1508)</visible>
+                    <!-- Play -->
+                    <control type="image">
+                        <visible>Control.HasFocus(1508) + String.IsEmpty(Window(Home).Property(spotlightinfo))</visible>
+                        <left>-5</left>
+                        <top>-5</top>
+                        <width>126</width>
+                        <height>60</height>
+                        <texture border="30" colordiffuse="FFFFFFFF">topmenu/pill50_outline.png</texture>
+                    </control>
+                    <control type="image">
+                        <width>116</width>
+                        <height>50</height>
+                        <texture border="25" colordiffuse="$VAR[TopHeroPlayBg]">topmenu/pill50.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>21</left>
+                        <top>14</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <texture colordiffuse="$VAR[TopHeroPlayText]">topmenu/play.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>50</left>
+                        <width>60</width>
+                        <height>50</height>
+                        <aligny>center</aligny>
+                        <font>Bold22</font>
+                        <textcolor>$VAR[TopHeroPlayText]</textcolor>
+                        <label>$LOCALIZE[208]</label>
+                    </control>
+                    <!-- More Info -->
+                    <control type="group">
+                        <left>128</left>
+                        <control type="image">
+                            <visible>Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))</visible>
+                            <left>-5</left>
+                            <top>-5</top>
+                            <width>148</width>
+                            <height>60</height>
+                            <texture border="30" colordiffuse="FFFFFFFF">topmenu/pill50_outline.png</texture>
+                        </control>
+                        <control type="image">
+                            <width>138</width>
+                            <height>50</height>
+                            <texture border="25" colordiffuse="$VAR[TopHeroInfoBg]">topmenu/pill50.png</texture>
+                        </control>
+                        <control type="label">
+                            <width>138</width>
+                            <height>50</height>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>Bold22</font>
+                            <textcolor>$VAR[TopHeroInfoText]</textcolor>
+                            <label>$LOCALIZE[31838]</label>
+                        </control>
+                    </control>
+                </control>
+            </control>
+
+            <!-- Ratings row (kept from the classic layout), bottom right above the badges -->
+            <control type="group">
+                <visible>!Skin.HasSetting(HideMediaFlagsTrailer) | !$EXP[IsPlayingUnrecognizedContent]</visible>
+                <right>56</right>
+                <bottom>112</bottom>
+                <width>1200</width>
+                <height>120</height>
+                <include>new_footer</include>
+            </control>
+
+            <!-- Badges: Recently added / No. X in Series -->
+            <control type="grouplist">
+                <right>56</right>
+                <bottom>60</bottom>
+                <width>900</width>
+                <height>42</height>
+                <orientation>horizontal</orientation>
+                <align>right</align>
+                <itemgap>12</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <include content="TopHeroBadge">
+                    <param name="visibility" value="$EXP[TopHeroIsRecent]" />
+                    <param name="icon" value="topmenu/recent.png" />
+                    <param name="label" value="$LOCALIZE[320250]" />
+                    <param name="width" value="188" />
+                </include>
+                <include content="TopHeroBadge">
+                    <param name="visibility" value="$EXP[TopHeroIsNewSeason]" />
+                    <param name="icon" value="topmenu/recent.png" />
+                    <param name="label" value="$LOCALIZE[320257]" />
+                    <param name="width" value="170" />
+                </include>
+                <include content="TopHeroBadge">
+                    <param name="visibility" value="!String.IsEmpty(Control.GetLabel(90085))" />
+                    <param name="icon" value="topmenu/top10.png" />
+                    <param name="label" value="$VAR[TopHeroTop10Label]" />
+                    <param name="width" value="204" />
+                </include>
+            </control>
+            <control type="label" id="90085">
+                <include>HiddenObject</include>
+                <label>$VAR[TopHeroTop10Label]</label>
+            </control>
+
+            <!-- Mute indicator while a trailer plays -->
+            <control type="group">
+                <visible>$EXP[IsPlayingUnrecognizedContent]</visible>
+                <right>56</right>
+                <top>56</top>
+                <width>40</width>
+                <height>40</height>
+                <animation effect="fade" start="0" end="100" time="300" delay="1000">Visible</animation>
+                <control type="image">
+                    <texture colordiffuse="99353D40">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <texture colordiffuse="40FFFFFF">topmenu/circle_outline.png</texture>
+                </control>
+                <control type="image">
+                    <left>10</left>
+                    <top>10</top>
+                    <width>20</width>
+                    <height>20</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture colordiffuse="FFFFFFFF">$VAR[TopHeroMuteIcon]</texture>
+                </control>
+            </control>
+        </control>
+    </include>
+
+    <!-- small dark badge with icon + text -->
+    <include name="TopHeroBadge">
+        <definition>
+            <control type="group">
+                <visible>$PARAM[visibility]</visible>
+                <width>$PARAM[width]</width>
+                <height>42</height>
+                <control type="image">
+                    <width>$PARAM[width]</width>
+                    <height>42</height>
+                    <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                </control>
+                <control type="image">
+                    <left>10</left>
+                    <top>10</top>
+                    <width>22</width>
+                    <height>22</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture>$PARAM[icon]</texture>
+                </control>
+                <control type="label">
+                    <left>40</left>
+                    <width>$PARAM[width]</width>
+                    <height>42</height>
+                    <aligny>center</aligny>
+                    <font>Bold18</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>$PARAM[label]</label>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <!-- Hidden data sources for the badges (only loaded in the top-menu layout).
+         Top 10 = Fen Light+ "Trending UK" (Trakt, country gb), the same lists as the numbered Top 10 rows. -->
+    <include name="TopHeroBadgeSources">
+        <control type="list" id="90082">
+            <left>-100</left>
+            <top>-100</top>
+            <width>1</width>
+            <height>1</height>
+            <itemlayout />
+            <focusedlayout />
+            <content target="videos" browse="never" limit="10">plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=trakt_movies_trending_uk</content>
+        </control>
+        <control type="list" id="90083">
+            <left>-100</left>
+            <top>-100</top>
+            <width>1</width>
+            <height>1</height>
+            <itemlayout />
+            <focusedlayout />
+            <content target="videos" browse="never" limit="10">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=trakt_tv_trending_uk</content>
+        </control>
+    </include>
+
+    <!-- ============================================================ -->
+    <!-- VARIABLES                                                     -->
+    <!-- ============================================================ -->
+    <variable name="TopHeroType">
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie)">$LOCALIZE[320252]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,tvshow) | String.IsEqual(Container(1508).ListItem.DBType,season) | String.IsEqual(Container(1508).ListItem.DBType,episode)">$LOCALIZE[320251]</value>
+    </variable>
+    <variable name="TopHeroLength">
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Property(TotalEpisodes))">$INFO[Container(1508).ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Property(TotalSeasons))">$INFO[Container(1508).ListItem.Property(TotalSeasons)] $LOCALIZE[320254]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Duration) + String.IsEqual(Container(1508).ListItem.Duration(h),0)">$INFO[Container(1508).ListItem.Duration(mm)]m</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Duration)">$INFO[Container(1508).ListItem.Duration(h)]h $INFO[Container(1508).ListItem.Duration(mm)]m</value>
+    </variable>
+    <variable name="TopHeroPlayBg">
+        <value condition="Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))">806D6D6E</value>
+        <value>FFFFFFFF</value>
+    </variable>
+    <variable name="TopHeroPlayText">
+        <value condition="Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))">FFFFFFFF</value>
+        <value>FF141414</value>
+    </variable>
+    <variable name="TopHeroInfoBg">
+        <value condition="Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))">FFFFFFFF</value>
+        <value>996D6D6E</value>
+    </variable>
+    <variable name="TopHeroInfoText">
+        <value condition="Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))">FF141414</value>
+        <value>FFFFFFFF</value>
+    </variable>
+    <variable name="TopHeroMuteIcon">
+        <value condition="Player.Muted">topmenu/mute.png</value>
+        <value>topmenu/volume.png</value>
+    </variable>
+
+    <!-- generated (gen_topmenu_vars.py): badges, search action, age rating -->
+    <variable name="TopMenuSearchAction">
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(0).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(0).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(1).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(1).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(2).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(2).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(3).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(3).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(4).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(4).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(5).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(5).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(6).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(6).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(7).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(7).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(8).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(8).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(9).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(9).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(10).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(10).Property(path)]</value>
+        <value condition="String.IsEqual(Container(900).ListItemAbsolute(11).Property(labelID),search)">$INFO[Container(900).ListItemAbsolute(11).Property(path)]</value>
+        <value>ActivateWindow(1109)</value>
+    </variable>
+    <variable name="TopHeroMPAA">
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-MA) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-MA) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-MA)]">TV-MA</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-14) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-14) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-14)]">TV-14</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-PG) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-PG) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-PG)]">TV-PG</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-Y7) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-Y7) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-Y7)]">TV-Y7</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-Y) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-Y) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-Y)]">TV-Y</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-G) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-G) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-G)]">TV-G</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,NC-17) | String.EndsWith(Container(1508).ListItem.Mpaa,:NC-17) | String.EndsWith(Container(1508).ListItem.Mpaa, NC-17)]">NC-17</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,PG-13) | String.EndsWith(Container(1508).ListItem.Mpaa,:PG-13) | String.EndsWith(Container(1508).ListItem.Mpaa, PG-13)]">PG-13</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,R18) | String.EndsWith(Container(1508).ListItem.Mpaa,:R18) | String.EndsWith(Container(1508).ListItem.Mpaa, R18)]">R18</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,12A) | String.EndsWith(Container(1508).ListItem.Mpaa,:12A) | String.EndsWith(Container(1508).ListItem.Mpaa, 12A) | String.EndsWith(Container(1508).ListItem.Mpaa,-12A)]">12A</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,18) | String.EndsWith(Container(1508).ListItem.Mpaa,:18) | String.EndsWith(Container(1508).ListItem.Mpaa, 18) | String.EndsWith(Container(1508).ListItem.Mpaa,-18)]">18</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,16) | String.EndsWith(Container(1508).ListItem.Mpaa,:16) | String.EndsWith(Container(1508).ListItem.Mpaa, 16) | String.EndsWith(Container(1508).ListItem.Mpaa,-16)]">16</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,15) | String.EndsWith(Container(1508).ListItem.Mpaa,:15) | String.EndsWith(Container(1508).ListItem.Mpaa, 15) | String.EndsWith(Container(1508).ListItem.Mpaa,-15)]">15</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,12) | String.EndsWith(Container(1508).ListItem.Mpaa,:12) | String.EndsWith(Container(1508).ListItem.Mpaa, 12) | String.EndsWith(Container(1508).ListItem.Mpaa,-12)]">12</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,PG) | String.EndsWith(Container(1508).ListItem.Mpaa,:PG) | String.EndsWith(Container(1508).ListItem.Mpaa, PG)]">PG</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,R) | String.EndsWith(Container(1508).ListItem.Mpaa,:R) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated R)">R</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,G) | String.EndsWith(Container(1508).ListItem.Mpaa,:G) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated G)">G</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,U) | String.EndsWith(Container(1508).ListItem.Mpaa,:U) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated U)">U</value>
+        <value>$INFO[Container(1508).ListItem.Mpaa]</value>
+    </variable>
+    <variable name="TopHeroMPAAColor">
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-MA) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-MA) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-MA)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-14) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-14) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-14)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-PG) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-PG) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-PG)]">fffbc02d</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-Y7) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-Y7) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-Y7)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-Y) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-Y) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-Y)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,TV-G) | String.EndsWith(Container(1508).ListItem.Mpaa,:TV-G) | String.EndsWith(Container(1508).ListItem.Mpaa, TV-G)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,NC-17) | String.EndsWith(Container(1508).ListItem.Mpaa,:NC-17) | String.EndsWith(Container(1508).ListItem.Mpaa, NC-17)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,PG-13) | String.EndsWith(Container(1508).ListItem.Mpaa,:PG-13) | String.EndsWith(Container(1508).ListItem.Mpaa, PG-13)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,R18) | String.EndsWith(Container(1508).ListItem.Mpaa,:R18) | String.EndsWith(Container(1508).ListItem.Mpaa, R18)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,12A) | String.EndsWith(Container(1508).ListItem.Mpaa,:12A) | String.EndsWith(Container(1508).ListItem.Mpaa, 12A) | String.EndsWith(Container(1508).ListItem.Mpaa,-12A)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,18) | String.EndsWith(Container(1508).ListItem.Mpaa,:18) | String.EndsWith(Container(1508).ListItem.Mpaa, 18) | String.EndsWith(Container(1508).ListItem.Mpaa,-18)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,16) | String.EndsWith(Container(1508).ListItem.Mpaa,:16) | String.EndsWith(Container(1508).ListItem.Mpaa, 16) | String.EndsWith(Container(1508).ListItem.Mpaa,-16)]">ffe91e63</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,15) | String.EndsWith(Container(1508).ListItem.Mpaa,:15) | String.EndsWith(Container(1508).ListItem.Mpaa, 15) | String.EndsWith(Container(1508).ListItem.Mpaa,-15)]">ffe91e63</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,12) | String.EndsWith(Container(1508).ListItem.Mpaa,:12) | String.EndsWith(Container(1508).ListItem.Mpaa, 12) | String.EndsWith(Container(1508).ListItem.Mpaa,-12)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(1508).ListItem.Mpaa,PG) | String.EndsWith(Container(1508).ListItem.Mpaa,:PG) | String.EndsWith(Container(1508).ListItem.Mpaa, PG)]">fffbc02d</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,R) | String.EndsWith(Container(1508).ListItem.Mpaa,:R) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated R)">ffd32f2f</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,G) | String.EndsWith(Container(1508).ListItem.Mpaa,:G) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated G)">ff43a047</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.Mpaa,U) | String.EndsWith(Container(1508).ListItem.Mpaa,:U) | String.IsEqual(Container(1508).ListItem.Mpaa,Rated U)">ff43a047</value>
+        <value>ff6d6d6e</value>
+    </variable>
+
+    <!-- generated (gen_topmenu_nav.py): top-bar nav buttons -->
+    <expression name="TopMenuNav0Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(0).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav1Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(1).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav2Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(2).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav3Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(3).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav4Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(4).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav5Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(5).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav6Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(6).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav7Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(7).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav8Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(8).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav9Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(9).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav10Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(10).Property(path),ActivateWindow(1118,return))]</expression>
+    <expression name="TopMenuNav11Active">[Window.IsActive(Home) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(home,return))] | [Window.IsActive(1110) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1110,return))] | [Window.IsActive(1111) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1111,return))] | [Window.IsActive(1112) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1112,return))] | [Window.IsActive(1113) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1113,return))] | [Window.IsActive(1114) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1114,return))] | [Window.IsActive(1115) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1115,return))] | [Window.IsActive(1109) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1109,return))] | [Window.IsActive(1119) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1119,return))] | [Window.IsActive(1116) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1116,return))] | [Window.IsActive(1118) + String.IsEqual(Container(900).ListItemAbsolute(11).Property(path),ActivateWindow(1118,return))]</expression>
+    <variable name="TopMenuNav0Label">
+        <value condition="$EXP[TopMenuNav0Active]">[B]$INFO[Container(900).ListItemAbsolute(0).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(0).Label]</value>
+    </variable>
+    <variable name="TopMenuNav0Pill">
+        <value condition="$EXP[TopMenuNav0Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav0Text">
+        <value condition="$EXP[TopMenuNav0Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav1Label">
+        <value condition="$EXP[TopMenuNav1Active]">[B]$INFO[Container(900).ListItemAbsolute(1).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(1).Label]</value>
+    </variable>
+    <variable name="TopMenuNav1Pill">
+        <value condition="$EXP[TopMenuNav1Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav1Text">
+        <value condition="$EXP[TopMenuNav1Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav2Label">
+        <value condition="$EXP[TopMenuNav2Active]">[B]$INFO[Container(900).ListItemAbsolute(2).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(2).Label]</value>
+    </variable>
+    <variable name="TopMenuNav2Pill">
+        <value condition="$EXP[TopMenuNav2Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav2Text">
+        <value condition="$EXP[TopMenuNav2Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav3Label">
+        <value condition="$EXP[TopMenuNav3Active]">[B]$INFO[Container(900).ListItemAbsolute(3).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(3).Label]</value>
+    </variable>
+    <variable name="TopMenuNav3Pill">
+        <value condition="$EXP[TopMenuNav3Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav3Text">
+        <value condition="$EXP[TopMenuNav3Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav4Label">
+        <value condition="$EXP[TopMenuNav4Active]">[B]$INFO[Container(900).ListItemAbsolute(4).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(4).Label]</value>
+    </variable>
+    <variable name="TopMenuNav4Pill">
+        <value condition="$EXP[TopMenuNav4Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav4Text">
+        <value condition="$EXP[TopMenuNav4Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav5Label">
+        <value condition="$EXP[TopMenuNav5Active]">[B]$INFO[Container(900).ListItemAbsolute(5).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(5).Label]</value>
+    </variable>
+    <variable name="TopMenuNav5Pill">
+        <value condition="$EXP[TopMenuNav5Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav5Text">
+        <value condition="$EXP[TopMenuNav5Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav6Label">
+        <value condition="$EXP[TopMenuNav6Active]">[B]$INFO[Container(900).ListItemAbsolute(6).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(6).Label]</value>
+    </variable>
+    <variable name="TopMenuNav6Pill">
+        <value condition="$EXP[TopMenuNav6Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav6Text">
+        <value condition="$EXP[TopMenuNav6Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav7Label">
+        <value condition="$EXP[TopMenuNav7Active]">[B]$INFO[Container(900).ListItemAbsolute(7).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(7).Label]</value>
+    </variable>
+    <variable name="TopMenuNav7Pill">
+        <value condition="$EXP[TopMenuNav7Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav7Text">
+        <value condition="$EXP[TopMenuNav7Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav8Label">
+        <value condition="$EXP[TopMenuNav8Active]">[B]$INFO[Container(900).ListItemAbsolute(8).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(8).Label]</value>
+    </variable>
+    <variable name="TopMenuNav8Pill">
+        <value condition="$EXP[TopMenuNav8Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav8Text">
+        <value condition="$EXP[TopMenuNav8Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav9Label">
+        <value condition="$EXP[TopMenuNav9Active]">[B]$INFO[Container(900).ListItemAbsolute(9).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(9).Label]</value>
+    </variable>
+    <variable name="TopMenuNav9Pill">
+        <value condition="$EXP[TopMenuNav9Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav9Text">
+        <value condition="$EXP[TopMenuNav9Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav10Label">
+        <value condition="$EXP[TopMenuNav10Active]">[B]$INFO[Container(900).ListItemAbsolute(10).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(10).Label]</value>
+    </variable>
+    <variable name="TopMenuNav10Pill">
+        <value condition="$EXP[TopMenuNav10Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav10Text">
+        <value condition="$EXP[TopMenuNav10Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav11Label">
+        <value condition="$EXP[TopMenuNav11Active]">[B]$INFO[Container(900).ListItemAbsolute(11).Label][/B]</value>
+        <value>$INFO[Container(900).ListItemAbsolute(11).Label]</value>
+    </variable>
+    <variable name="TopMenuNav11Pill">
+        <value condition="$EXP[TopMenuNav11Active]">30FFFFFF</value>
+        <value>00FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNav11Text">
+        <value condition="$EXP[TopMenuNav11Active]">FFFFFFFF</value>
+        <value>E5FFFFFF</value>
+    </variable>
+    <variable name="TopMenuNavFocusId">
+        <value condition="$EXP[TopMenuNav0Active] + Control.IsVisible(9110)">9110</value>
+        <value condition="$EXP[TopMenuNav1Active] + Control.IsVisible(9111)">9111</value>
+        <value condition="$EXP[TopMenuNav2Active] + Control.IsVisible(9112)">9112</value>
+        <value condition="$EXP[TopMenuNav3Active] + Control.IsVisible(9113)">9113</value>
+        <value condition="$EXP[TopMenuNav4Active] + Control.IsVisible(9114)">9114</value>
+        <value condition="$EXP[TopMenuNav5Active] + Control.IsVisible(9115)">9115</value>
+        <value condition="$EXP[TopMenuNav6Active] + Control.IsVisible(9116)">9116</value>
+        <value condition="$EXP[TopMenuNav7Active] + Control.IsVisible(9117)">9117</value>
+        <value condition="$EXP[TopMenuNav8Active] + Control.IsVisible(9118)">9118</value>
+        <value condition="$EXP[TopMenuNav9Active] + Control.IsVisible(9119)">9119</value>
+        <value condition="$EXP[TopMenuNav10Active] + Control.IsVisible(9120)">9120</value>
+        <value condition="$EXP[TopMenuNav11Active] + Control.IsVisible(9121)">9121</value>
+        <value>9105</value>
+    </variable>
+    <include name="TopMenuNavButtons">
+        <param name="downfocus" default="77777" />
+        <definition>
+            <control type="button" id="9110">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(0).Label) + !String.IsEqual(Container(900).ListItemAbsolute(0).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(0).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav0Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav0Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav0Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav0Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav0Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav0Active]">$INFO[Container(900).ListItemAbsolute(0).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9111">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(1).Label) + !String.IsEqual(Container(900).ListItemAbsolute(1).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(1).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav1Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav1Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav1Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav1Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav1Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav1Active]">$INFO[Container(900).ListItemAbsolute(1).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9112">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(2).Label) + !String.IsEqual(Container(900).ListItemAbsolute(2).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(2).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav2Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav2Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav2Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav2Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav2Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav2Active]">$INFO[Container(900).ListItemAbsolute(2).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9113">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(3).Label) + !String.IsEqual(Container(900).ListItemAbsolute(3).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(3).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav3Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav3Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav3Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav3Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav3Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav3Active]">$INFO[Container(900).ListItemAbsolute(3).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9114">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(4).Label) + !String.IsEqual(Container(900).ListItemAbsolute(4).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(4).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav4Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav4Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav4Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav4Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav4Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav4Active]">$INFO[Container(900).ListItemAbsolute(4).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9115">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(5).Label) + !String.IsEqual(Container(900).ListItemAbsolute(5).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(5).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav5Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav5Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav5Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav5Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav5Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav5Active]">$INFO[Container(900).ListItemAbsolute(5).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9116">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(6).Label) + !String.IsEqual(Container(900).ListItemAbsolute(6).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(6).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav6Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav6Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav6Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav6Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav6Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav6Active]">$INFO[Container(900).ListItemAbsolute(6).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9117">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(7).Label) + !String.IsEqual(Container(900).ListItemAbsolute(7).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(7).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav7Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav7Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav7Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav7Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav7Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav7Active]">$INFO[Container(900).ListItemAbsolute(7).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9118">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(8).Label) + !String.IsEqual(Container(900).ListItemAbsolute(8).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(8).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav8Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav8Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav8Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav8Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav8Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav8Active]">$INFO[Container(900).ListItemAbsolute(8).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9119">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(9).Label) + !String.IsEqual(Container(900).ListItemAbsolute(9).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(9).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav9Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav9Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav9Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav9Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav9Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav9Active]">$INFO[Container(900).ListItemAbsolute(9).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9120">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(10).Label) + !String.IsEqual(Container(900).ListItemAbsolute(10).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(10).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav10Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav10Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav10Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav10Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav10Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav10Active]">$INFO[Container(900).ListItemAbsolute(10).Property(path)]</onclick>
+            </control>
+            <control type="button" id="9121">
+                <visible>!String.IsEmpty(Container(900).ListItemAbsolute(11).Label) + !String.IsEqual(Container(900).ListItemAbsolute(11).Property(labelID),search) + !String.IsEqual(Container(900).ListItemAbsolute(11).Property(labelID),137)</visible>
+                <width min="60">auto</width>
+                <height>50</height>
+                <textoffsetx>20</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Reg22</font>
+                <textcolor>$VAR[TopMenuNav11Text]</textcolor>
+                <focusedcolor>FF141414</focusedcolor>
+                <label>$VAR[TopMenuNav11Label]</label>
+                <texturefocus border="25" colordiffuse="FFFFFFFF">topmenu/pill50.png</texturefocus>
+                <texturenofocus border="25" colordiffuse="$VAR[TopMenuNav11Pill]">topmenu/pill50.png</texturenofocus>
+                <onup>noop</onup>
+                <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                <ondown>$PARAM[downfocus]</ondown>
+                <onback>ClearProperty(ShowViewSubMenu,Home)</onback>
+                <onback>$PARAM[downfocus]</onback>
+                <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                <onclick>ClearProperty(ShowViewSubMenu,Home)</onclick>
+                <onclick condition="$EXP[TopMenuNav11Active]">SetFocus($PARAM[downfocus])</onclick>
+                <onclick condition="!$EXP[TopMenuNav11Active]">SetProperty(flushWidgetProps,1,Home)</onclick>
+                <onclick condition="!$EXP[TopMenuNav11Active]">$INFO[Container(900).ListItemAbsolute(11).Property(path)]</onclick>
+            </control>
+        </definition>
+    </include>
+
+    <!-- ===== generated (gen_topmenu_cards.py): Home rows as design cards + badges ===== -->
+    <!-- Badge rules: Recently Added = released (ListItem.Premiered) in the last 31 days;
+         New Season = show whose latest season (2+) first aired in the last 31 days (scripts/topmenu_helper.py, from the Fen Light+ cache);
+         TOP 10 = in the Fen Light+ "Trending UK" lists (Trakt, gb), containers 90082 (films) / 90083 (series). -->
+    <expression name="TopCardIsNewSeason">String.IsEqual(ListItem.DBType,tvshow) + !String.IsEmpty(ListItem.Title) + [String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.0)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.1)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.2)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.3)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.4)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.5)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.6)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.7)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.8)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.9)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.10)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.11)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.12)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.13)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.14)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.15)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.16)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.17)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.18)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.19)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.20)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.21)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.22)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.23)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.24)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.25)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.26)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.27)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.28)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.29)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.30)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.31)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.32)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.33)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.34)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.35)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.36)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.37)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.38)) | String.IsEqual(ListItem.Title,Window(Home).Property(TopMenu.NewSeason.39))]</expression>
+    <expression name="TopCardIsRecent">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + !$EXP[TopCardIsNewSeason] + !String.IsEmpty(ListItem.Premiered) + [String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.0)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.1)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.2)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.3)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.4)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.5)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.6)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.7)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.8)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.9)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.10)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.11)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.12)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.13)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.14)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.15)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.16)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.17)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.18)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.19)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.20)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.21)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.22)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.23)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.24)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.25)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.26)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.27)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.28)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.29)) | String.IsEqual(ListItem.Premiered,Window(Home).Property(TopMenu.Date.30))]</expression>
+    <expression name="TopCardIsTop10">[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + !String.IsEmpty(ListItem.Title) + [[Integer.IsGreater(Container(90082).NumItems,0) + !Container(90082).IsUpdating + [String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(0).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(1).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(2).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(3).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(4).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(5).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(6).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(7).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(8).Title) | String.IsEqual(ListItem.Title,Container(90082).ListItemAbsolute(9).Title)]] | [Integer.IsGreater(Container(90083).NumItems,0) + !Container(90083).IsUpdating + [String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(0).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(1).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(2).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(3).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(4).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(5).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(6).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(7).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(8).Title) | String.IsEqual(ListItem.Title,Container(90083).ListItemAbsolute(9).Title)]]]</expression>
+    <expression name="TopHeroIsNewSeason">!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + [[String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.0)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.1)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.2)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.3)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.4)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.5)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.6)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.7)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.8)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.9)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.10)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.11)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.12)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.13)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.14)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.15)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.16)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.17)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.18)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.19)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.20)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.21)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.22)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.23)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.24)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.25)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.26)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.27)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.28)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.29)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.30)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.31)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.32)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.33)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.34)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.35)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.36)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.37)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.38)) | String.IsEqual(Container(1508).ListItem.Title,Window(Home).Property(TopMenu.NewSeason.39))] | [String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.0)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.1)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.2)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.3)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.4)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.5)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.6)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.7)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.8)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.9)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.10)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.11)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.12)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.13)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.14)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.15)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.16)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.17)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.18)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.19)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.20)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.21)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.22)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.23)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.24)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.25)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.26)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.27)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.28)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.29)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.30)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.31)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.32)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.33)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.34)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.35)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.36)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.37)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.38)) | String.IsEqual(Container(1508).ListItem.TVShowTitle,Window(Home).Property(TopMenu.NewSeason.39))]]</expression>
+    <expression name="TopHeroIsRecent">!$EXP[TopHeroIsNewSeason] + !String.IsEmpty(Container(1508).ListItem.Premiered) + [String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.0)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.1)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.2)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.3)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.4)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.5)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.6)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.7)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.8)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.9)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.10)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.11)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.12)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.13)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.14)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.15)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.16)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.17)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.18)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.19)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.20)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.21)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.22)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.23)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.24)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.25)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.26)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.27)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.28)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.29)) | String.IsEqual(Container(1508).ListItem.Premiered,Window(Home).Property(TopMenu.Date.30))]</expression>
+    <variable name="TopHeroTop10Label">
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(0).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 1 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(1).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 2 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(2).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 3 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(3).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 4 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(4).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 5 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(5).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 6 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(6).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 7 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(7).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 8 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(8).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 9 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(9).Title,Container(1508).ListItem.Title)">$LOCALIZE[320247] 10 $LOCALIZE[320248]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(0).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(0).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(0).Title)">$LOCALIZE[320247] 1 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(1).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(1).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(1).Title)">$LOCALIZE[320247] 2 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(2).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(2).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(2).Title)">$LOCALIZE[320247] 3 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(3).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(3).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(3).Title)">$LOCALIZE[320247] 4 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(4).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(4).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(4).Title)">$LOCALIZE[320247] 5 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(5).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(5).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(5).Title)">$LOCALIZE[320247] 6 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(6).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(6).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(6).Title)">$LOCALIZE[320247] 7 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(7).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(7).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(7).Title)">$LOCALIZE[320247] 8 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(8).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(8).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(8).Title)">$LOCALIZE[320247] 9 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(9).Title)">$LOCALIZE[320247] 10 $LOCALIZE[320249]</value>
+    </variable>
+    <include name="TopMenu_Fixed_Focus_Navigation">
+        <animation effect="slide" end="0,-250" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,4)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,6)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,8)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,10)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,12)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,14)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,16)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,18)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,20)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,22)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,24)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,26)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,28)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,30)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,32)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,34)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,36)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,38)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,40)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,42)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,44)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,46)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,48)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,50)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,52)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,54)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,56)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,58)">Conditional</animation>
+        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,60)">Conditional</animation>
+    </include>
+    <include name="Bingie_TopMenu_AutoPreview" />
+    <variable name="TopCardPercent">
+        <value condition="Integer.IsGreater(ListItem.PercentPlayed,0)">$INFO[ListItem.PercentPlayed]</value>
+        <value>$INFO[ListItem.Property(watchedprogress)]</value>
+    </variable>
+    <!-- landscape card row (used for every widget row while the top-menu layout is on) -->
+    <include name="widget_layout_topmenu">
+        <height>186</height>
+        <itemlayout width="282" height="186">
+            <control type="group">
+                <left>137</left>
+                <width>274</width>
+                <height>154</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/card_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/card_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: put the clear logo over the fanart, like the design -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>226</width>
+                    <height>94</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="group">
+                <left>81</left>
+                <top>132</top>
+                <width>112</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>112</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>112</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320256]</label>
+                </control>
+            </control>
+            <control type="group">
+                <left>89</left>
+                <top>132</top>
+                <width>96</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>96</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>96</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320257]</label>
+                </control>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>236</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <left>232</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
+        </itemlayout>
+        <focusedlayout width="282" height="186">
+            <control type="group">
+                <left>137</left>
+                <width>274</width>
+                <height>154</height>
+                <animation effect="zoom" start="100" end="104" center="auto" time="150" tween="sine" condition="Control.HasFocus($PARAM[widgetid])">Conditional</animation>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/card_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/card_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: put the clear logo over the fanart, like the design -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>226</width>
+                    <height>94</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="group">
+                <left>81</left>
+                <top>132</top>
+                <width>112</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>112</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>112</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320256]</label>
+                </control>
+            </control>
+            <control type="group">
+                <left>89</left>
+                <top>132</top>
+                <width>96</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>96</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>96</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320257]</label>
+                </control>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>236</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <left>232</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+                <control type="image">
+                    <left>-5</left>
+                    <top>-5</top>
+                    <width>284</width>
+                    <height>164</height>
+                    <texture border="14">topmenu/card_focus.png</texture>
+                    <visible>Control.HasFocus($PARAM[widgetid])</visible>
+                </control>
+            </control>
+            <include content="HiddenWidgetButton">
+                <param name="widget" value="TopMenu" />
+                <param name="widgetstyle" value="landscape" />
+                <param name="widgetid" value="$PARAM[widgetid]" />
+            </include>
+        </focusedlayout>
+    </include>
+    <!-- numbered "Top 10" row (Home only) -->
+    <include name="TopMenuTop10Row">
+        <param name="id" />
+        <param name="label" />
+        <param name="path" />
+        <definition>
+            <control type="group" id="20$PARAM[id]">
+                <height>40</height>
+                <visible>Container($PARAM[id]).IsUpdating | Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+                <include>TopMenu_Fixed_Focus_Navigation</include>
+                <control type="label">
+                    <left>135</left>
+                    <width>1500</width>
+                    <height>40</height>
+                    <font>Bold26</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <aligny>center</aligny>
+                    <label>$PARAM[label]</label>
+                </control>
+            </control>
+            <control type="fixedlist" id="$PARAM[id]">
+                <visible>Container($PARAM[id]).IsUpdating | Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
+                <orientation>horizontal</orientation>
+                <width>100%</width>
+                <height>226</height>
+                <include>ScrollTime</include>
+                <preloaditems>2</preloaditems>
+                <include content="WidgetBaseBingieIncludes">
+                    <param name="widgetid" value="$PARAM[id]" />
+                </include>
+                <onfocus>SetProperty(ShowWidget,1,home)</onfocus>
+                <onfocus>SetProperty(TopCardPath,"$PARAM[path]",home)</onfocus>
+                <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
+                <include>TopCardOpenOnClick</include>
+                <itemlayout width="288" height="226">
+            <control type="image">
+                <left>137</left>
+                <width>170</width>
+                <height>194</height>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank/,.png]</texture>
+            </control>
+            <control type="group">
+                <left>279</left>
+                <width>137</width>
+                <height>194</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/poster_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+            <control type="group">
+                <left>12</left>
+                <top>172</top>
+                <width>112</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>112</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>112</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320256]</label>
+                </control>
+            </control>
+            <control type="group">
+                <left>20</left>
+                <top>172</top>
+                <width>96</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>96</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>96</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320257]</label>
+                </control>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>99</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <left>95</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
+                </itemlayout>
+                <focusedlayout width="288" height="226">
+            <control type="image">
+                <left>137</left>
+                <width>170</width>
+                <height>194</height>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank/,.png]</texture>
+            </control>
+            <control type="group">
+                <left>279</left>
+                <width>137</width>
+                <height>194</height>
+                <animation effect="zoom" start="100" end="104" center="auto" time="150" tween="sine" condition="Control.HasFocus($PARAM[id])">Conditional</animation>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/poster_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+            <control type="group">
+                <left>12</left>
+                <top>172</top>
+                <width>112</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>112</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>112</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320256]</label>
+                </control>
+            </control>
+            <control type="group">
+                <left>20</left>
+                <top>172</top>
+                <width>96</width>
+                <height>22</height>
+                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <control type="image">
+                    <width>96</width>
+                    <height>22</height>
+                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                </control>
+                <control type="label">
+                    <top>1</top>
+                    <width>96</width>
+                    <height>22</height>
+                    <font>Bold14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$LOCALIZE[320257]</label>
+                </control>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>99</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <left>95</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+                <control type="image">
+                    <left>-5</left>
+                    <top>-5</top>
+                    <width>147</width>
+                    <height>204</height>
+                    <texture border="14">topmenu/poster_focus.png</texture>
+                    <visible>Control.HasFocus($PARAM[id])</visible>
+                </control>
+            </control>
+                </focusedlayout>
+                <content target="videos" browse="never" limit="10">$PARAM[path]</content>
+            </control>
+        </definition>
+    </include>
+    <include name="TopMenuTop10Rows">
+        <include content="TopMenuTop10Row">
+            <param name="id" value="9301" />
+            <param name="label" value="$LOCALIZE[320258]" />
+            <param name="path" value="plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=trakt_tv_trending_uk" />
+        </include>
+        <include content="TopMenuTop10Row">
+            <param name="id" value="9302" />
+            <param name="label" value="$LOCALIZE[320259]" />
+            <param name="path" value="plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=trakt_movies_trending_uk" />
+        </include>
+    </include>
+    <!-- ===== end generated cards block ===== -->
+    <!-- ===== generated hover card ===== -->
+    <variable name="TopCardType">
+        <value condition="String.IsEqual(ListItem.DBType,movie)">$LOCALIZE[320252]</value>
+        <value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">$LOCALIZE[320251]</value>
+    </variable>
+    <variable name="TopCardMPAA">
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-MA) | String.EndsWith(ListItem.Mpaa,:TV-MA) | String.EndsWith(ListItem.Mpaa, TV-MA)]">TV-MA</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-14) | String.EndsWith(ListItem.Mpaa,:TV-14) | String.EndsWith(ListItem.Mpaa, TV-14)]">TV-14</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-PG) | String.EndsWith(ListItem.Mpaa,:TV-PG) | String.EndsWith(ListItem.Mpaa, TV-PG)]">TV-PG</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-Y7) | String.EndsWith(ListItem.Mpaa,:TV-Y7) | String.EndsWith(ListItem.Mpaa, TV-Y7)]">TV-Y7</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-Y) | String.EndsWith(ListItem.Mpaa,:TV-Y) | String.EndsWith(ListItem.Mpaa, TV-Y)]">TV-Y</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-G) | String.EndsWith(ListItem.Mpaa,:TV-G) | String.EndsWith(ListItem.Mpaa, TV-G)]">TV-G</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,NC-17) | String.EndsWith(ListItem.Mpaa,:NC-17) | String.EndsWith(ListItem.Mpaa, NC-17)]">NC-17</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,PG-13) | String.EndsWith(ListItem.Mpaa,:PG-13) | String.EndsWith(ListItem.Mpaa, PG-13)]">PG-13</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,R18) | String.EndsWith(ListItem.Mpaa,:R18) | String.EndsWith(ListItem.Mpaa, R18)]">R18</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,12A) | String.EndsWith(ListItem.Mpaa,:12A) | String.EndsWith(ListItem.Mpaa, 12A) | String.EndsWith(ListItem.Mpaa,-12A)]">12A</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,18) | String.EndsWith(ListItem.Mpaa,:18) | String.EndsWith(ListItem.Mpaa, 18) | String.EndsWith(ListItem.Mpaa,-18)]">18</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,16) | String.EndsWith(ListItem.Mpaa,:16) | String.EndsWith(ListItem.Mpaa, 16) | String.EndsWith(ListItem.Mpaa,-16)]">16</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,15) | String.EndsWith(ListItem.Mpaa,:15) | String.EndsWith(ListItem.Mpaa, 15) | String.EndsWith(ListItem.Mpaa,-15)]">15</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,12) | String.EndsWith(ListItem.Mpaa,:12) | String.EndsWith(ListItem.Mpaa, 12) | String.EndsWith(ListItem.Mpaa,-12)]">12</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,PG) | String.EndsWith(ListItem.Mpaa,:PG) | String.EndsWith(ListItem.Mpaa, PG)]">PG</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,R) | String.EndsWith(ListItem.Mpaa,:R) | String.IsEqual(ListItem.Mpaa,Rated R)">R</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,G) | String.EndsWith(ListItem.Mpaa,:G) | String.IsEqual(ListItem.Mpaa,Rated G)">G</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,U) | String.EndsWith(ListItem.Mpaa,:U) | String.IsEqual(ListItem.Mpaa,Rated U)">U</value>
+        <value>$INFO[ListItem.Mpaa]</value>
+    </variable>
+    <variable name="TopCardMPAAColor">
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-MA) | String.EndsWith(ListItem.Mpaa,:TV-MA) | String.EndsWith(ListItem.Mpaa, TV-MA)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-14) | String.EndsWith(ListItem.Mpaa,:TV-14) | String.EndsWith(ListItem.Mpaa, TV-14)]">fff57c00</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-PG) | String.EndsWith(ListItem.Mpaa,:TV-PG) | String.EndsWith(ListItem.Mpaa, TV-PG)]">fffbc02d</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-Y7) | String.EndsWith(ListItem.Mpaa,:TV-Y7) | String.EndsWith(ListItem.Mpaa, TV-Y7)]">ff43a047</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-Y) | String.EndsWith(ListItem.Mpaa,:TV-Y) | String.EndsWith(ListItem.Mpaa, TV-Y)]">ff43a047</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,TV-G) | String.EndsWith(ListItem.Mpaa,:TV-G) | String.EndsWith(ListItem.Mpaa, TV-G)]">ff43a047</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,NC-17) | String.EndsWith(ListItem.Mpaa,:NC-17) | String.EndsWith(ListItem.Mpaa, NC-17)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,PG-13) | String.EndsWith(ListItem.Mpaa,:PG-13) | String.EndsWith(ListItem.Mpaa, PG-13)]">fff57c00</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,R18) | String.EndsWith(ListItem.Mpaa,:R18) | String.EndsWith(ListItem.Mpaa, R18)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,12A) | String.EndsWith(ListItem.Mpaa,:12A) | String.EndsWith(ListItem.Mpaa, 12A) | String.EndsWith(ListItem.Mpaa,-12A)]">fff57c00</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,18) | String.EndsWith(ListItem.Mpaa,:18) | String.EndsWith(ListItem.Mpaa, 18) | String.EndsWith(ListItem.Mpaa,-18)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,16) | String.EndsWith(ListItem.Mpaa,:16) | String.EndsWith(ListItem.Mpaa, 16) | String.EndsWith(ListItem.Mpaa,-16)]">ffe91e63</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,15) | String.EndsWith(ListItem.Mpaa,:15) | String.EndsWith(ListItem.Mpaa, 15) | String.EndsWith(ListItem.Mpaa,-15)]">ffe91e63</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,12) | String.EndsWith(ListItem.Mpaa,:12) | String.EndsWith(ListItem.Mpaa, 12) | String.EndsWith(ListItem.Mpaa,-12)]">fff57c00</value>
+        <value condition="[String.IsEqual(ListItem.Mpaa,PG) | String.EndsWith(ListItem.Mpaa,:PG) | String.EndsWith(ListItem.Mpaa, PG)]">fffbc02d</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,R) | String.EndsWith(ListItem.Mpaa,:R) | String.IsEqual(ListItem.Mpaa,Rated R)">ffd32f2f</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,G) | String.EndsWith(ListItem.Mpaa,:G) | String.IsEqual(ListItem.Mpaa,Rated G)">ff43a047</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,U) | String.EndsWith(ListItem.Mpaa,:U) | String.IsEqual(ListItem.Mpaa,Rated U)">ff43a047</value>
+        <value>ff6d6d6e</value>
+    </variable>
+    <variable name="TopCardLength">
+        <value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode,:E,]$INFO[ListItem.Title,  ,]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Property(TotalSeasons)] $LOCALIZE[320254]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Property(TotalEpisodes))">$INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration) + String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(mm)]m</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(h)]h $INFO[ListItem.Duration(mm)]m</value>
+    </variable>
+    <variable name="TopCardFanart">
+        <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+        <value>$VAR[LandscapeImage]</value>
+    </variable>
+    <variable name="TopCardLogo">
+        <value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
+        <value>$INFO[ListItem.Art(tvshow.clearlogo)]</value>
+    </variable>
+    <variable name="TopCardShownFanart">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Fanart)]</value>
+        <value>$VAR[TopCardFanart]</value>
+    </variable>
+    <variable name="TopCardShownLogo">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Logo)]</value>
+        <value>$VAR[TopCardLogo]</value>
+    </variable>
+    <variable name="TopCardShownMPAA">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.MPAA)]</value>
+        <value>$VAR[TopCardMPAA]</value>
+    </variable>
+    <variable name="TopCardShownMPAAColor">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.MPAAColor)]</value>
+        <value>$VAR[TopCardMPAAColor]</value>
+    </variable>
+    <variable name="TopCardShownLength">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Length)]</value>
+        <value>$VAR[TopCardLength]</value>
+    </variable>
+    <variable name="TopCardShownGenre">
+        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Genre)]</value>
+        <value>$INFO[ListItem.Genre]</value>
+    </variable>
+    <!-- personal lists: Trakt watchlist / collection / own lists, favourites, skin My List (tick instead of +) -->
+    <expression name="TopCardIsPersonal">String.Contains(Window(Home).Property(TopCardPath),watchlist) | String.Contains(Window(Home).Property(TopCardPath),trakt_collection) | String.Contains(Window(Home).Property(TopCardPath),my_lists) | String.Contains(Window(Home).Property(TopCardPath),favorites) | String.Contains(Window(Home).Property(TopCardPath),favourites) | String.Contains(Window(Home).Property(TopCardPath),mylist)</expression>
+    <expression name="TopCardIsMedia">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)</expression>
+    <!-- hover: shown after 1 s without a key press (TopCard.Open bridges the key press that opens it) -->
+    <expression name="TopCardShow">$EXP[IsTopMenuLayout] + ControlGroup(77777).HasFocus() + !$EXP[IsCurrentWidgetSpotlight] + [System.IdleTime(1) | !String.IsEmpty(Window(Home).Property(TopCard.Open))] + !System.HasVisibleModalDialog + !Window.IsActive(DialogVideoInfo.xml) + [$EXP[TopCardIsMedia]]</expression>
+    <expression name="TopCardCanOpen">$EXP[IsTopMenuLayout] + !$EXP[IsCurrentWidgetSpotlight] + String.IsEmpty(Window(Home).Property(TopCard.Skip)) + [$EXP[TopCardIsMedia]]</expression>
+    <expression name="TopCardTrailerOn">ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.TrailerPlaying)) + $EXP[IsPlayingUnrecognizedContent]</expression>
+    <!-- on every row list of the top-menu layout: OK opens the enlarged card instead of playing straight away -->
+    <include name="TopCardOpenOnClick">
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.List,$INFO[System.CurrentControlId],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Fanart,$ESCVAR[TopCardFanart],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Logo,$ESCVAR[TopCardLogo],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.MPAA,$ESCVAR[TopCardMPAA],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.MPAAColor,$ESCVAR[TopCardMPAAColor],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Length,$ESCVAR[TopCardLength],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.DBType,$INFO[ListItem.DBType],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Mpaa,$ESCINFO[ListItem.Mpaa],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Res,$INFO[ListItem.VideoResolution],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Trailer,$ESCINFO[ListItem.Trailer],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Genre,$ESCINFO[ListItem.Genre],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Watched,$INFO[ListItem.PlayCount],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.TmdbId,$INFO[ListItem.UniqueID(tmdb)],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.TvdbId,$INFO[ListItem.UniqueID(tvdb)],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Season,$INFO[ListItem.Season],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Episode,$INFO[ListItem.Episode],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Title,$ESCINFO[ListItem.Title],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.ShowTitle,$ESCINFO[ListItem.TVShowTitle],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.ImdbNumber,$INFO[ListItem.IMDBNumber],home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Open,1,home)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">SetFocus(9401)</onclick>
+    </include>
+    <!-- leaving the card (Back / Up / Down / Left): stop its trailer, give focus back to the row -->
+    <include name="TopCardClose_onback">
+        <onback>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onback>
+        <onback>ClearProperty(TopCard.Open,home)</onback>
+        <onback>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onback>
+    </include>
+    <include name="TopCardClose_onup">
+        <onup>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onup>
+        <onup>ClearProperty(TopCard.Open,home)</onup>
+        <onup>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onup>
+    </include>
+    <include name="TopCardClose_ondown">
+        <ondown>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</ondown>
+        <ondown>ClearProperty(TopCard.Open,home)</ondown>
+        <ondown>SetFocus($INFO[Window(Home).Property(TopCard.List)])</ondown>
+    </include>
+    <include name="TopCardClose_onleft">
+        <onleft>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onleft>
+        <onleft>ClearProperty(TopCard.Open,home)</onleft>
+        <onleft>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onleft>
+    </include>
+    <include name="TopCardButtonNav">
+        <include>TopCardClose_onback</include>
+        <include>TopCardClose_onup</include>
+        <include>TopCardClose_ondown</include>
+    </include>
+    <!-- hand an action to the row item itself (its normal OK / info / context menu) -->
+    <include name="TopCardToRow">
+        <param name="action" />
+        <definition>
+            <onclick>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onclick>
+            <onclick>SetProperty(TopCard.Skip,1,home)</onclick>
+            <onclick>ClearProperty(TopCard.Open,home)</onclick>
+            <onclick>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onclick>
+            <onclick>Action($PARAM[action])</onclick>
+            <onclick>AlarmClock(topcardskip,ClearProperty(TopCard.Skip,home),00:02,silent)</onclick>
+        </definition>
+    </include>
+    <!-- enlarged card over the focused row card (design: captures/card new.JPG): still picture + info.
+         Hover (1 s idle) only shows it; OK moves focus to its buttons: Play (the item's normal OK),
+         Trailer (plays in the picture, OK again stops it), Add (context menu), More (info). -->
+    <include name="TopMenuHoverCard">
+        <control type="group">
+            <visible>$EXP[TopCardShow] | ControlGroup(9400).HasFocus()</visible>
+            <left>120</left>
+            <top>217</top>
+            <width>480</width>
+            <height>470</height>
+            <animation effect="slide" end="0,-180" time="0" condition="!Integer.IsGreater(Container(77777).Position,2)">Conditional</animation>
+            <animation effect="slide" end="0,20" time="0" condition="Control.HasFocus(9301) | Control.HasFocus(9302) | [ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.List),9301) | String.IsEqual(Window(Home).Property(TopCard.List),9302)]]">Conditional</animation>
+            <animation type="Visible">
+                <effect type="fade" start="0" end="100" time="200" />
+                <effect type="zoom" start="70" end="100" center="240,235" time="220" tween="cubic" easing="out" />
+            </animation>
+            <animation effect="fade" start="100" end="0" time="80">Hidden</animation>
+            <control type="image">
+                <left>-30</left>
+                <top>-24</top>
+                <width>540</width>
+                <height>530</height>
+                <texture>topmenu/hc_shadow.png</texture>
+            </control>
+            <!-- picture + logo; the trailer replaces it while it plays -->
+            <control type="image">
+                <width>480</width>
+                <height>270</height>
+                <texture colordiffuse="FF2A2A2A">topmenu/hc_media_mask.png</texture>
+            </control>
+            <control type="image">
+                <width>480</width>
+                <height>270</height>
+                <texture background="true" diffuse="topmenu/hc_media_mask.png">$VAR[TopCardShownFanart]</texture>
+                <aspectratio scalediffuse="false">scale</aspectratio>
+            </control>
+            <control type="image">
+                <top>153</top>
+                <width>480</width>
+                <height>117</height>
+                <texture colordiffuse="B3000000">topmenu/hero_shade.png</texture>
+                <visible>!$EXP[TopCardTrailerOn]</visible>
+            </control>
+            <control type="image">
+                <left>20</left>
+                <top>175</top>
+                <width>245</width>
+                <height>77</height>
+                <texture background="true">$VAR[TopCardShownLogo]</texture>
+                <aspectratio align="left" aligny="bottom">keep</aspectratio>
+                <visible>!$EXP[TopCardTrailerOn]</visible>
+            </control>
+            <control type="videowindow">
+                <width>480</width>
+                <height>270</height>
+                <visible>$EXP[TopCardTrailerOn]</visible>
+            </control>
+            <!-- panel -->
+            <control type="image">
+                <top>270</top>
+                <width>480</width>
+                <height>200</height>
+                <texture colordiffuse="FF181818">topmenu/hc_panel.png</texture>
+            </control>
+            <control type="group" id="9400">
+                <left>20</left>
+                <top>290</top>
+                <width>440</width>
+                <height>44</height>
+                <control type="grouplist" id="9406">
+                    <width>386</width>
+                    <height>44</height>
+                    <orientation>horizontal</orientation>
+                    <itemgap>10</itemgap>
+                    <usecontrolcoords>true</usecontrolcoords>
+                    <onright condition="Control.IsVisible(9404)">SetFocus(9404)</onright>
+                    <onright condition="!Control.IsVisible(9404)">SetFocus(9405)</onright>
+                    <include>TopCardClose_onleft</include>
+
+                <control type="button" id="9401">
+                    <width>44</width>
+                    <height>44</height>
+                    <texturenofocus>topmenu/hc_play.png</texturenofocus>
+                    <texturefocus>topmenu/hc_play_fo.png</texturefocus>
+                    <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
+                    <include>TopCardButtonNav</include>
+                    <include content="TopCardToRow"><param name="action" value="Select" /></include>
+                </control>
+                <control type="button" id="9402">
+                    <width min="120">auto</width>
+                    <height>44</height>
+                    <textoffsetx>22</textoffsetx>
+                    <font>Bold22</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FF141414</focusedcolor>
+                    <texturenofocus border="22">topmenu/hc_pill.png</texturenofocus>
+                    <texturefocus border="22">topmenu/hc_pill_fo.png</texturefocus>
+                    <label>$LOCALIZE[20410]</label>
+                    <animation effect="zoom" end="106" center="auto" time="120">Focus</animation>
+                    <onclick>RunScript(special://skin/scripts/topmenu_helper.py,toggletrailer)</onclick>
+                    <include>TopCardButtonNav</include>
+                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.Trailer))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.Trailer)]]</visible>
+                </control>
+                <control type="radiobutton" id="9403">
+                    <width>50</width>
+                    <height>44</height>
+                    <texturefocus />
+                    <texturenofocus />
+                    <radioposx>6</radioposx>
+                    <radioposy>0</radioposy>
+                    <radiowidth>44</radiowidth>
+                    <radioheight>44</radioheight>
+                    <textureradioofffocus>topmenu/hc_add_fo.png</textureradioofffocus>
+                    <textureradiooffnofocus>topmenu/hc_add.png</textureradiooffnofocus>
+                    <textureradioonfocus>topmenu/hc_check_fo.png</textureradioonfocus>
+                    <textureradioonnofocus>topmenu/hc_check.png</textureradioonnofocus>
+                    <selected>$EXP[TopCardIsPersonal]</selected>
+                    <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
+                    <include>TopCardButtonNav</include>
+                    <include content="TopCardToRow"><param name="action" value="ContextMenu" /></include>
+                    <onright condition="Control.IsVisible(9404)">SetFocus(9404)</onright>
+                    <onright condition="!Control.IsVisible(9404)">SetFocus(9405)</onright>
+                </control>
+                </control>
+            <control type="radiobutton" id="9404">
+                <left>342</left>
+                <width>44</width>
+                <height>44</height>
+                <texturefocus />
+                <texturenofocus />
+                <radioposx>0</radioposx>
+                <radioposy>0</radioposy>
+                <radiowidth>44</radiowidth>
+                <radioheight>44</radioheight>
+                <textureradioofffocus>topmenu/hc_watch_fo.png</textureradioofffocus>
+                <textureradiooffnofocus>topmenu/hc_watch.png</textureradiooffnofocus>
+                <textureradioonfocus>topmenu/hc_watched_fo.png</textureradioonfocus>
+                <textureradioonnofocus>topmenu/hc_watched.png</textureradioonnofocus>
+                <selected>[[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]</selected>
+                <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
+                <onclick>RunScript(special://skin/scripts/topmenu_helper.py,togglewatched)</onclick>
+                <onleft>9406</onleft>
+                <onright>9405</onright>
+                <include>TopCardButtonNav</include>
+                <visible>[[ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.DBType),movie) | String.IsEqual(Window(Home).Property(TopCard.DBType),tvshow) | String.IsEqual(Window(Home).Property(TopCard.DBType),episode)]] | [!ControlGroup(9400).HasFocus() + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode)]]]</visible>
+            </control>
+            <control type="button" id="9405">
+                <left>396</left>
+                <top>0</top>
+                <width>44</width>
+                <height>44</height>
+                <texturenofocus>topmenu/hc_more.png</texturenofocus>
+                <texturefocus>topmenu/hc_more_fo.png</texturefocus>
+                <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
+                <include>TopCardButtonNav</include>
+                <onleft condition="Control.IsVisible(9404)">SetFocus(9404)</onleft>
+                <onleft condition="!Control.IsVisible(9404)">SetFocus(9406)</onleft>
+                <include content="TopCardToRow"><param name="action" value="Info" /></include>
+            </control>
+            </control>
+            <control type="grouplist">
+                <left>20</left>
+                <top>354</top>
+                <width>440</width>
+                <height>34</height>
+                <orientation>horizontal</orientation>
+                <itemgap>14</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <control type="group">
+                    <width>104</width>
+                    <height>34</height>
+                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.ImdbNumber)) + String.IsEqual(Container(99950).ListItem.IMDBNumber,Window(Home).Property(TopCard.ImdbNumber)) + !String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.IMDBNumber) + String.IsEqual(Container(99950).ListItem.IMDBNumber,ListItem.IMDBNumber) + !String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating))]]</visible>
+                    <control type="image">
+                        <top>4</top>
+                        <width>54</width>
+                        <height>26</height>
+                        <texture>topmenu/hc_imdb.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>62</left>
+                        <width>42</width>
+                        <height>34</height>
+                        <font>Bold22</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <aligny>center</aligny>
+                        <label>$INFO[Container(99950).ListItem.Property(IMDb_Rating)]</label>
+                    </control>
+                </control>
+                <control type="button">
+                    <top>3</top>
+                    <width min="30">auto</width>
+                    <height>28</height>
+                    <textoffsetx>8</textoffsetx>
+                    <font>Bold20</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturefocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturefocus>
+                    <texturenofocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <label>$VAR[TopCardShownMPAA]</label>
+                    <enable>false</enable>
+                    <disabledcolor>FFFFFFFF</disabledcolor>
+                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.Mpaa))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.Mpaa)]]</visible>
+                </control>
+                <control type="label">
+                    <width>auto</width>
+                    <height>34</height>
+                    <font>Reg23</font>
+                    <textcolor>B3FFFFFF</textcolor>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardShownLength]</label>
+                </control>
+                <control type="button">
+                    <top>5</top>
+                    <width>42</width>
+                    <height>25</height>
+                    <font>Bold16</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textoffsetx>0</textoffsetx>
+                    <label>HD</label>
+                    <enable>false</enable>
+                    <disabledcolor>B3FFFFFF</disabledcolor>
+                    <texturenofocus>topmenu/hc_box.png</texturenofocus>
+                    <texturefocus>topmenu/hc_box.png</texturefocus>
+                    <visible>[[ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.Res),720) | String.IsEqual(Window(Home).Property(TopCard.Res),1080)]] | [!ControlGroup(9400).HasFocus() + [String.IsEqual(ListItem.VideoResolution,720) | String.IsEqual(ListItem.VideoResolution,1080)]]]</visible>
+                </control>
+            </control>
+            <control type="label">
+                <left>20</left>
+                <top>402</top>
+                <width>440</width>
+                <height>34</height>
+                <font>Reg23</font>
+                <textcolor>FFFFFFFF</textcolor>
+                <aligny>center</aligny>
+                <label>$VAR[TopCardShownGenre]</label>
+            </control>
+        </control>
+    </include>
+    <!-- ===== end generated hover card ===== -->
+</includes>

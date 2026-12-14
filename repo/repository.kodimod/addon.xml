@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.kodimod" name="Kodi Mod Repository" version="1.0.0" provider-name="Stephane11">
+	<extension point="xbmc.addon.repository" name="Kodi Mod Repository">
+		<dir>
+			<info compressed="false">https://raw.githubusercontent.com/Stephane11/kodi-mod/main/docs/addons.xml</info>
+			<checksum>https://raw.githubusercontent.com/Stephane11/kodi-mod/main/docs/addons.xml.md5</checksum>
+			<datadir zip="true">https://github.com/Stephane11/kodi-mod/releases/download/</datadir>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="en_GB">Kodi Mod Repository</summary>
+		<description lang="en_GB">Repository for BINGIE MOD Custom (skin.titan.bingie.mod.custom).</description>
+		<platform>all</platform>
+		<assets>
+			<icon>icon.png</icon>
+			<fanart>fanart.jpg</fanart>
+		</assets>
+	</extension>
+</addon>

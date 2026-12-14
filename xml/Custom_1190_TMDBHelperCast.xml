@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="window" id="1190">
+    <defaultcontrol always="true">9999</defaultcontrol>
+	<onload>SetProperty(TMDbHelper.WidgetContainer,9999,Home)</onload>
+    <onunload>ClearProperty(TMDbHelper.WidgetContainer,Home)</onunload>
+	<onload>Skin.Reset(EnableOSDInfo)</onload>
+	<onload>Skin.Reset(EnableOSDCastInfo)</onload>
+	<onload>Skin.Reset(EnableOSDCrewInfo)</onload>
+    <controls>
+        <include>GlobalBackground</include>
+		<control type="videowindow"/>
+    </controls>
+</window>
