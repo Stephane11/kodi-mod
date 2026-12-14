@@ -28,6 +28,10 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   The data comes from Fen Light+'s Trakt cache and TMDb, using Fen Light+'s own TMDb key, and refreshes at most every 12 hours. A red badge on the bell counts releases you have not seen yet. Choosing one opens Fen Light+'s extras for it.
 - **Power button** at the right of the top bar: Kodi's power menu (Exit, Reboot, Power off).
 
+## 0c. Version 2.2.7
+
+- **Movies page cut off halfway:** the rows list only got its full height when Kodi already saw the page as active while it loaded, which is not reliable. When it did not, the list stayed 509 px tall and was clipped at mid-screen once it slid up under the top bar. The height now follows the page's own flag (and always applies in the top-menu layout).
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)

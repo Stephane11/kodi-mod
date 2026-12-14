@@ -637,9 +637,11 @@
                 <animation effect="slide" end="0,-461" time="300" condition="$EXP[IsTopMenuLayout] + !$EXP[IsCurrentWidgetSpotlight] + !String.IsEqual(Skin.String(widgetstyle),landscape)">Conditional</animation>
                 <usecontrolcoords>true</usecontrolcoords>
 				<top>571</top>
-                <include condition="[$PARAM[hub_home] | [$EXP[IsBingieHubsActive] + Skin.HasSetting(LockHubWidgets)]]">Fixed_Focus_Bottom</include>
+                <!-- hub params, not Window.IsActive: that is not reliable while a hub loads, and a list left at its
+                     509px height gets clipped at mid-screen once it slides up under the top bar -->
+                <include condition="[$PARAM[hub_home] | $EXP[IsTopMenuLayout] | [[$PARAM[hub_1110] | $PARAM[hub_1111] | $PARAM[hub_1112] | $PARAM[hub_1113] | $PARAM[hub_1114] | $PARAM[hub_1115] | $EXP[IsBingieHubsActive]] + Skin.HasSetting(LockHubWidgets)]]">Fixed_Focus_Bottom</include>
                 <bottom>0</bottom>
-                <include condition="[$PARAM[hub_home] | [$EXP[IsBingieHubsActive] + Skin.HasSetting(LockHubWidgets)]]">Fixed_Focus_Itemgap</include>
+                <include condition="[$PARAM[hub_home] | [[$PARAM[hub_1110] | $PARAM[hub_1111] | $PARAM[hub_1112] | $PARAM[hub_1113] | $PARAM[hub_1114] | $PARAM[hub_1115] | $EXP[IsBingieHubsActive]] + Skin.HasSetting(LockHubWidgets)]]">Fixed_Focus_Itemgap</include>
                 <itemgap>2</itemgap>
                 <pagecontrol>317</pagecontrol>
                 <width>2070</width>
