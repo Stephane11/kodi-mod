@@ -3,6 +3,7 @@ _backup_*/
 captures/
 dev/out/
 *.zip
+!docs/repository.kodimod-*.zip
 
 # never commit Kodi user data or keys (they live in userdata/addon_data, outside this folder)
 addon_data/
