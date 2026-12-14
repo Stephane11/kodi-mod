@@ -28,6 +28,15 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   The data comes from Fen Light+'s Trakt cache and TMDb, using Fen Light+'s own TMDb key, and refreshes at most every 12 hours. A red badge on the bell counts releases you have not seen yet. Choosing one opens Fen Light+'s extras for it.
 - **Power button** at the right of the top bar: Kodi's power menu (Exit, Reboot, Power off).
 
+## 0c. Version 2.2.7
+
+- **Movies page cut off halfway:** the rows list only got its full height when Kodi already saw the page as active while it loaded, which is not reliable. When it did not, the list stayed 509 px tall and was clipped at mid-screen once it slid up under the top bar. The height now follows the page's own flag (and always applies in the top-menu layout).
+
+## 0d. Version 2.2.8
+
+- **Row titles over the focus border:** the title sat about 5 px above the focused tile, so its descenders covered the white border. Titles are lifted 10 px in the top-menu layout (a slide, so rows and the card keep their positions).
+- **IMDb rating missing on the card:** the rating comes from TMDbHelper, whose ratings thread sometimes stays stuck (TMDbHelper 6.22.9) until Kodi restarts. The card now falls back to a TMDb badge with the TMDb rating when no IMDb rating is available (`media/topmenu/hc_tmdb.png`, from `dev/make_topmenu_media9.py`).
+
 ## 0e. Version 2.2.9
 
 - **Entering the enlarged card:** its buttons are dimmed (35%) while focus is still on the row. OK lights them up and puts a white outline round the card.
@@ -35,15 +44,6 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 - **Menu button:** the + opened the context menu, so it is now a burger icon named "Menu" (`hc_menu*.png`).
 - **Age pill:** drawn with a 28 px pill (`pill28.png`, the 34 px one was squashed into a hexagon) and even padding, so "12A" sits in the centre.
 - Graphics from `dev/make_topmenu_media10.py` (menu icon, pill, tooltip box and arrow, card outline).
-
-## 0d. Version 2.2.8
-
-- **Row titles over the focus border:** the title sat about 5 px above the focused tile, so its descenders covered the white border. Titles are lifted 10 px in the top-menu layout (a slide, so rows and the card keep their positions).
-- **IMDb rating missing on the card:** the rating comes from TMDbHelper, whose ratings thread sometimes stays stuck (TMDbHelper 6.22.9) until Kodi restarts. The card now falls back to a TMDb badge with the TMDb rating when no IMDb rating is available (`media/topmenu/hc_tmdb.png`, from `dev/make_topmenu_media9.py`).
-
-## 0c. Version 2.2.7
-
-- **Movies page cut off halfway:** the rows list only got its full height when Kodi already saw the page as active while it loaded, which is not reliable. When it did not, the list stayed 509 px tall and was clipped at mid-screen once it slid up under the top bar. The height now follows the page's own flag (and always applies in the top-menu layout).
 
 ## 1. Home top: top bar and hero card
 
@@ -98,12 +98,13 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 
 - Resting on a row card for about 1 second shows a bigger card (480 wide, about 17% bigger than the first version). It shows a **still image** with the title logo; nothing plays by itself.
 - Meta line: **IMDb badge + rating** (replaced "Film"/"Series"), age-rating pill, seasons/episodes or running time, an HD box, then the genres.
-  - The IMDb score comes from TMDbHelper (your OMDb/MDBList keys).
-- **OK on a row card opens the card's buttons.** Left/Right moves between them; Back, Up, Down or Left (from the first button) returns to the row.
+  - The IMDb score comes from TMDbHelper (your OMDb/MDBList keys). When it is missing, a **TMDB badge** with the TMDb rating shows instead.
+- **OK on a row card opens the card's buttons.** Until then they are dimmed; OK lights them up and puts a white outline round the card. Left/Right moves between them; Back, Up, Down or Left (from the first button) returns to the row.
+- The focused button is **named in a label above it**: Play, Menu, Mark as watched / Mark as unwatched, More info.
   - **Play**: the title's normal action (Fen Light+ finds a source and plays).
   - **Trailer**: plays the trailer inside the card's picture; press again to stop. Leaving the card also stops it. Only shown when there is a trailer.
-  - **+**: opens the context menu (Fen Light+ Trakt Manager etc.). Shows a **✓** instead when you are browsing one of your own lists (watchlist, collection, My Lists, favourites).
-  - **Eye** (replaced the thumbs-up): marks the title watched or unwatched through Fen Light+, which sends it to Trakt (Fen's "Watched Indicators" is set to Trakt). Grey eye = not watched, white eye = watched. A whole show asks for confirmation first. Fen then refreshes the rows.
+  - **Menu** (☰, was a +): opens the context menu (Fen Light+ Trakt Manager etc.).
+  - **Watched tick** (replaced the thumbs-up, then the eye): marks the title watched or unwatched through Fen Light+, which sends it to Trakt (Fen's "Watched Indicators" is set to Trakt). Outlined tick = not watched, white disc = watched. A whole show asks for confirmation first. Fen then refreshes the rows.
   - **More (⌄)**: opens the info page.
 - Playing a title from the new rows is now two presses (OK, then Play). Search screens and the classic layout still open the info page on OK.
 - Removed: the automatic trailer after 2 seconds, `xml/Timers.xml`, and its skin setting "Play trailers in the enlarged card".
@@ -131,8 +132,10 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 
 - **New:**
   - `xml/IncludesTopMenu.xml` (the whole new layout; most of it is generated by scripts kept outside the skin);
-  - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup);
-  - `media/topmenu/` (61 PNG images).
+  - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup, row-title clean-up, Categories and My List sources, menu rebuild after updates);
+  - `scripts/notifications.py` (upcoming releases for the bell);
+  - `media/topmenu/` (PNG images, drawn by the `dev/make_topmenu_media*.py` scripts);
+  - `dev/` (card/menu generators, image scripts, `build_repo.py` for publishing).
 - **Edited:**
   - `xml/Home.xml`, `Includes.xml`, `IncludesAnimations.xml`, `IncludesBingie.xml`, `IncludesFunctions.xml`, `IncludesHomeBingie.xml`, `IncludesHomeWidgets.xml`, `IncludesHubs.xml`, `IncludesSkinSettings.xml` and `LoginScreen.xml`;
   - `Custom_1101_StartUp.xml`, `Custom_1109_BingieSearch.xml`, `Custom_1110`–`1115` hub windows and `Custom_1119_Category2_Hub.xml`;
@@ -144,6 +147,9 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 
 - Not tested yet:
   - pressing the watched (tick) button (it changes real Trakt history);
-  - the Trailer button (it can't run on the PC because of the YouTube problem).
+  - the Trailer button (it can't run on the PC because of the YouTube problem);
+  - the power button's menu, and choosing an entry in the notifications list.
+- Maybe: the enlarged card on a Categories genre page (that page is the original Bingie grid, so it has none).
+- Watch: TMDbHelper 6.22.9's ratings sometimes stop until Kodi restarts (the card then shows TMDB instead of IMDb).
 - Next screens: Home bottom, Films (with the genre filter), New & Popular.
 - Copy the skin to the TV box.
