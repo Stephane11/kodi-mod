@@ -424,7 +424,8 @@ def circle(cid, tex, tex_fo, left=None, extra=""):
 
 h.append('''    <!-- enlarged card over the focused row card (design: captures/card new.JPG): still picture + info.
          Hover (1 s idle) only shows it; OK moves focus to its buttons: Play (the item's normal OK),
-         Trailer (plays in the picture, OK again stops it), Add (context menu), More (info). -->
+         Trailer (plays in the picture, OK again stops it), Menu (context menu), Watched, More (info).
+         Buttons are dimmed until OK; the focused one gets a name above it. -->
     <include name="TopMenuHoverCard">
         <control type="group">
             <visible>$EXP[TopCardShow] | %(OPEN)s</visible>
@@ -490,6 +491,8 @@ h.append('''    <!-- enlarged card over the focused row card (design: captures/c
             <control type="group" id="9400">
                 <left>20</left>
                 <top>%(BTN_T)d</top>
+                <!-- dimmed while focus is still on the row: OK enters the card and lights them up -->
+                <animation effect="fade" start="100" end="35" time="150" condition="!%(OPEN)s">Conditional</animation>
                 <width>%(BW)d</width>
                 <height>%(BTN)d</height>
                 <control type="grouplist" id="9406">
@@ -533,10 +536,10 @@ add = '''            <control type="radiobutton" id="9403">
                 <radioposy>0</radioposy>
                 <radiowidth>%d</radiowidth>
                 <radioheight>%d</radioheight>
-                <textureradioofffocus>topmenu/hc_add_fo.png</textureradioofffocus>
-                <textureradiooffnofocus>topmenu/hc_add.png</textureradiooffnofocus>
-                <textureradioonfocus>topmenu/hc_add_fo.png</textureradioonfocus>
-                <textureradioonnofocus>topmenu/hc_add.png</textureradioonnofocus>
+                <textureradioofffocus>topmenu/hc_menu_fo.png</textureradioofffocus>
+                <textureradiooffnofocus>topmenu/hc_menu.png</textureradiooffnofocus>
+                <textureradioonfocus>topmenu/hc_menu_fo.png</textureradioonfocus>
+                <textureradioonnofocus>topmenu/hc_menu.png</textureradioonnofocus>
                 <selected>$EXP[TopCardIsPersonal]</selected>
                 <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
                 <include>TopCardButtonNav</include>%s
@@ -569,6 +572,67 @@ more = circle(9405, "topmenu/hc_more.png", "topmenu/hc_more_fo.png", left=W - 40
               extra="\n                <onleft condition=\"Control.IsVisible(9404)\">SetFocus(9404)</onleft>\n                <onleft condition=\"!Control.IsVisible(9404)\">SetFocus(9406)</onleft>\n                <include content=\"TopCardToRow\"><param name=\"action\" value=\"Info\" /></include>")
 ind = lambda b: "\n".join("    " + l for l in b.split("\n"))
 h.append("\n".join([ind(play), ind(trailer), ind(add), "                </control>", like, more, "            </control>"]))
+
+# ---- names for the focused button (tooltip above it) + outline while the card has focus ----
+TIP_T = MH + 20 - 44          # tooltip box top (32 high), arrow right under it
+TRAILER_W = 120               # Trailer pill width (auto, min 120: "Trailer" fits in it)
+def tip(cid, text, cx, align, visible=None):
+    """align: center (box centred on cx) | left (box starts near the card's left) | right (box ends near the card's right)"""
+    if align == "center": gl = cx - 150
+    elif align == "left": gl = 12
+    else: gl = W - 12 - 300
+    vis = "Control.HasFocus(%d)" % cid + (" + " + visible if visible else "")
+    return """            <control type="group">
+                <visible>%(VIS)s</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>%(GL)d</left>
+                    <top>%(TT)d</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>%(AL)s</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>%(TXT)s</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>%(AX)d</left>
+                    <top>%(AT)d</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>""" % dict(VIS=vis, GL=gl, TT=TIP_T, AL=align, TXT=text, AX=cx - 8, AT=TIP_T + 31)
+WATCHED = li_cond("Integer.IsGreater({Watched},0)")
+tips = [
+    """            <!-- outline round the card while it has focus -->
+            <control type="image">
+                <left>-4</left>
+                <top>-4</top>
+                <width>%d</width>
+                <height>%d</height>
+                <texture border="14">topmenu/hc_outline.png</texture>
+                <visible>%s</visible>
+            </control>""" % (W + 8, H + 8, OPEN),
+    tip(9401, "$LOCALIZE[208]", 20 + BTN // 2, "left"),
+    tip(9403, "Menu", 20 + BTN + GAP + TRAILER_W + GAP + 6 + BTN // 2, "center", "Control.IsVisible(9402)"),
+    tip(9403, "Menu", 20 + BTN + GAP + 6 + BTN // 2, "center", "!Control.IsVisible(9402)"),
+    tip(9404, "Mark as watched", W - 20 - 2 * BTN - GAP + BTN // 2, "right", "![" + WATCHED + "]"),
+    tip(9404, "Mark as unwatched", W - 20 - 2 * BTN - GAP + BTN // 2, "right", WATCHED),
+    tip(9405, "More info", W - 20 - BTN // 2, "right"),
+]
+h.append("\n".join(tips))
 
 h.append('''            <control type="grouplist">
                 <left>20</left>
@@ -624,14 +688,14 @@ h.append('''            <control type="grouplist">
                     <top>3</top>
                     <width min="30">auto</width>
                     <height>28</height>
-                    <textoffsetx>8</textoffsetx>
+                    <textoffsetx>10</textoffsetx>
                     <font>Bold20</font>
-                    <align>center</align>
+                    <align>left</align>
                     <aligny>center</aligny>
                     <textcolor>FFFFFFFF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturefocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturefocus>
-                    <texturenofocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <texturefocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturefocus>
+                    <texturenofocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturenofocus>
                     <label>$VAR[TopCardShownMPAA]</label>
                     <enable>false</enable>
                     <disabledcolor>FFFFFFFF</disabledcolor>

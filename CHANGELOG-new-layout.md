@@ -28,6 +28,14 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   The data comes from Fen Light+'s Trakt cache and TMDb, using Fen Light+'s own TMDb key, and refreshes at most every 12 hours. A red badge on the bell counts releases you have not seen yet. Choosing one opens Fen Light+'s extras for it.
 - **Power button** at the right of the top bar: Kodi's power menu (Exit, Reboot, Power off).
 
+## 0e. Version 2.2.9
+
+- **Entering the enlarged card:** its buttons are dimmed (35%) while focus is still on the row. OK lights them up and puts a white outline round the card.
+- **Button names:** the focused button gets a label above it: Play, Menu, Mark as watched / Mark as unwatched (follows the state), More info. Trailer already says what it is.
+- **Menu button:** the + opened the context menu, so it is now a burger icon named "Menu" (`hc_menu*.png`).
+- **Age pill:** drawn with a 28 px pill (`pill28.png`, the 34 px one was squashed into a hexagon) and even padding, so "12A" sits in the centre.
+- Graphics from `dev/make_topmenu_media10.py` (menu icon, pill, tooltip box and arrow, card outline).
+
 ## 0d. Version 2.2.8
 
 - **Row titles over the focus border:** the title sat about 5 px above the focused tile, so its descenders covered the white border. Titles are lifted 10 px in the top-menu layout (a slide, so rows and the card keep their positions).

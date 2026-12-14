@@ -2065,7 +2065,8 @@
     </include>
     <!-- enlarged card over the focused row card (design: captures/card new.JPG): still picture + info.
          Hover (1 s idle) only shows it; OK moves focus to its buttons: Play (the item's normal OK),
-         Trailer (plays in the picture, OK again stops it), Add (context menu), More (info). -->
+         Trailer (plays in the picture, OK again stops it), Menu (context menu), Watched, More (info).
+         Buttons are dimmed until OK; the focused one gets a name above it. -->
     <include name="TopMenuHoverCard">
         <control type="group">
             <visible>$EXP[TopCardShow] | ControlGroup(9400).HasFocus()</visible>
@@ -2131,6 +2132,8 @@
             <control type="group" id="9400">
                 <left>20</left>
                 <top>290</top>
+                <!-- dimmed while focus is still on the row: OK enters the card and lights them up -->
+                <animation effect="fade" start="100" end="35" time="150" condition="!ControlGroup(9400).HasFocus()">Conditional</animation>
                 <width>440</width>
                 <height>44</height>
                 <control type="grouplist" id="9406">
@@ -2178,10 +2181,10 @@
                     <radioposy>0</radioposy>
                     <radiowidth>44</radiowidth>
                     <radioheight>44</radioheight>
-                    <textureradioofffocus>topmenu/hc_add_fo.png</textureradioofffocus>
-                    <textureradiooffnofocus>topmenu/hc_add.png</textureradiooffnofocus>
-                    <textureradioonfocus>topmenu/hc_add_fo.png</textureradioonfocus>
-                    <textureradioonnofocus>topmenu/hc_add.png</textureradioonnofocus>
+                    <textureradioofffocus>topmenu/hc_menu_fo.png</textureradioofffocus>
+                    <textureradiooffnofocus>topmenu/hc_menu.png</textureradiooffnofocus>
+                    <textureradioonfocus>topmenu/hc_menu_fo.png</textureradioonfocus>
+                    <textureradioonnofocus>topmenu/hc_menu.png</textureradioonnofocus>
                     <selected>$EXP[TopCardIsPersonal]</selected>
                     <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
                     <include>TopCardButtonNav</include>
@@ -2225,6 +2228,207 @@
                 <onleft condition="!Control.IsVisible(9404)">SetFocus(9406)</onleft>
                 <include content="TopCardToRow"><param name="action" value="Info" /></include>
             </control>
+            </control>
+            <!-- outline round the card while it has focus -->
+            <control type="image">
+                <left>-4</left>
+                <top>-4</top>
+                <width>488</width>
+                <height>478</height>
+                <texture border="14">topmenu/hc_outline.png</texture>
+                <visible>ControlGroup(9400).HasFocus()</visible>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9401)</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>12</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>left</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>$LOCALIZE[208]</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>34</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9403) + Control.IsVisible(9402)</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>82</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>center</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>Menu</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>224</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9403) + !Control.IsVisible(9402)</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>-48</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>center</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>Menu</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>94</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9404) + ![[[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]]</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>168</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>right</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>Mark as watched</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>376</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9404) + [[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>168</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>right</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>Mark as unwatched</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>376</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
+            </control>
+            <control type="group">
+                <visible>Control.HasFocus(9405)</visible>
+                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+                <control type="grouplist">
+                    <left>168</left>
+                    <top>246</top>
+                    <width>300</width>
+                    <height>32</height>
+                    <orientation>horizontal</orientation>
+                    <align>right</align>
+                    <control type="button">
+                        <width min="40">auto</width>
+                        <height>32</height>
+                        <textoffsetx>12</textoffsetx>
+                        <font>Bold20</font>
+                        <align>left</align>
+                        <aligny>center</aligny>
+                        <enable>false</enable>
+                        <disabledcolor>FF141414</disabledcolor>
+                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                        <label>More info</label>
+                    </control>
+                </control>
+                <control type="image">
+                    <left>430</left>
+                    <top>277</top>
+                    <width>16</width>
+                    <height>9</height>
+                    <texture>topmenu/hc_tip_arrow.png</texture>
+                </control>
             </control>
             <control type="grouplist">
                 <left>20</left>
@@ -2280,14 +2484,14 @@
                     <top>3</top>
                     <width min="30">auto</width>
                     <height>28</height>
-                    <textoffsetx>8</textoffsetx>
+                    <textoffsetx>10</textoffsetx>
                     <font>Bold20</font>
-                    <align>center</align>
+                    <align>left</align>
                     <aligny>center</aligny>
                     <textcolor>FFFFFFFF</textcolor>
                     <focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturefocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturefocus>
-                    <texturenofocus border="12" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <texturefocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturefocus>
+                    <texturenofocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturenofocus>
                     <label>$VAR[TopCardShownMPAA]</label>
                     <enable>false</enable>
                     <disabledcolor>FFFFFFFF</disabledcolor>
