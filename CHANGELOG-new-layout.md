@@ -28,6 +28,11 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   The data comes from Fen Light+'s Trakt cache and TMDb, using Fen Light+'s own TMDb key, and refreshes at most every 12 hours. A red badge on the bell counts releases you have not seen yet. Choosing one opens Fen Light+'s extras for it.
 - **Power button** at the right of the top bar: Kodi's power menu (Exit, Reboot, Power off).
 
+## 0d. Version 2.2.8
+
+- **Row titles over the focus border:** the title sat about 5 px above the focused tile, so its descenders covered the white border. Titles are lifted 10 px in the top-menu layout (a slide, so rows and the card keep their positions).
+- **IMDb rating missing on the card:** the rating comes from TMDbHelper, whose ratings thread sometimes stays stuck (TMDbHelper 6.22.9) until Kodi restarts. The card now falls back to a TMDb badge with the TMDb rating when no IMDb rating is available (`media/topmenu/hc_tmdb.png`, from `dev/make_topmenu_media9.py`).
+
 ## 0c. Version 2.2.7
 
 - **Movies page cut off halfway:** the rows list only got its full height when Kodi already saw the page as active while it loaded, which is not reliable. When it did not, the list stayed 509 px tall and was clipped at mid-screen once it slid up under the top bar. The height now follows the page's own flag (and always applies in the top-menu layout).

@@ -2254,6 +2254,28 @@
                         <label>$INFO[Container(99950).ListItem.Property(IMDb_Rating)]</label>
                     </control>
                 </control>
+                <!-- fallback: TMDbHelper sometimes stops adding the OMDb ratings until Kodi restarts;
+                     show the TMDb rating it still passes on instead of an empty spot -->
+                <control type="group">
+                    <width>110</width>
+                    <height>34</height>
+                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.ImdbNumber)) + String.IsEqual(Container(99950).ListItem.IMDBNumber,Window(Home).Property(TopCard.ImdbNumber)) + String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating)) + !String.IsEmpty(Container(99950).ListItem.Rating) + !String.IsEqual(Container(99950).ListItem.Rating,0.0)] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.IMDBNumber) + String.IsEqual(Container(99950).ListItem.IMDBNumber,ListItem.IMDBNumber) + String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating)) + !String.IsEmpty(Container(99950).ListItem.Rating) + !String.IsEqual(Container(99950).ListItem.Rating,0.0)]]</visible>
+                    <control type="image">
+                        <top>4</top>
+                        <width>60</width>
+                        <height>26</height>
+                        <texture>topmenu/hc_tmdb.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>68</left>
+                        <width>42</width>
+                        <height>34</height>
+                        <font>Bold22</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <aligny>center</aligny>
+                        <label>$INFO[Container(99950).ListItem.Rating]</label>
+                    </control>
+                </control>
                 <control type="button">
                     <top>3</top>
                     <width min="30">auto</width>

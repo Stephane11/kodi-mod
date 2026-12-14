@@ -598,6 +598,28 @@ h.append('''            <control type="grouplist">
                         <label>$INFO[Container(99950).ListItem.Property(IMDb_Rating)]</label>
                     </control>
                 </control>
+                <!-- fallback: TMDbHelper sometimes stops adding the OMDb ratings until Kodi restarts;
+                     show the TMDb rating it still passes on instead of an empty spot -->
+                <control type="group">
+                    <width>%(TMDB_W)d</width>
+                    <height>34</height>
+                    <visible>%(HAS_TMDB)s</visible>
+                    <control type="image">
+                        <top>4</top>
+                        <width>60</width>
+                        <height>26</height>
+                        <texture>topmenu/hc_tmdb.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>68</left>
+                        <width>%(IMDB_LW)d</width>
+                        <height>34</height>
+                        <font>Bold22</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <aligny>center</aligny>
+                        <label>$INFO[Container(99950).ListItem.Rating]</label>
+                    </control>
+                </control>
                 <control type="button">
                     <top>3</top>
                     <width min="30">auto</width>
@@ -653,6 +675,8 @@ h.append('''            <control type="grouplist">
     </include>''' % dict(META_T=MH + 84, GENRE_T=MH + 132, BW=W - 40,
                          IMDB_W=104, IMDB_LW=42,
                          HAS_IMDB=li_cond("!String.IsEmpty({ImdbNumber}) + String.IsEqual(Container(99950).ListItem.IMDBNumber,{ImdbNumber}) + !String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating))"),
+                         TMDB_W=110,
+                         HAS_TMDB=li_cond("!String.IsEmpty({ImdbNumber}) + String.IsEqual(Container(99950).ListItem.IMDBNumber,{ImdbNumber}) + String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating)) + !String.IsEmpty(Container(99950).ListItem.Rating) + !String.IsEqual(Container(99950).ListItem.Rating,0.0)"),
                          HAS_MPAA=li_cond("!String.IsEmpty({Mpaa})"),
                          HD=li_cond("[String.IsEqual({Res},720) | String.IsEqual({Res},1080)]")))
 h.append(H_END)
