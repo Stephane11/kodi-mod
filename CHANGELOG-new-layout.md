@@ -45,6 +45,22 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 - **Age pill:** drawn with a 28 px pill (`pill28.png`, the 34 px one was squashed into a hexagon) and even padding, so "12A" sits in the centre.
 - Graphics from `dev/make_topmenu_media10.py` (menu icon, pill, tooltip box and arrow, card outline).
 
+## 0f. Version 2.3.0: Netflix-style rows
+
+From photos of the Netflix TV app (`captures/new layout/`) and the approved mock-ups (`captures/mockups/nf_*.png`).
+
+- **Rows.** The focused title grows into a big landscape picture (920×518) with its logo bottom left, badges bottom right ("Recently added", "New season", "No. 3 in Films") and a white outline. The other titles in that row are posters. Under the big picture: Film/Series • genres • year • running time or seasons • age pill, then two lines of plot.
+- **Other rows** show small landscape tiles. The focused row always sits under the top bar and the next row peeks in at the bottom; titles to the left of the focused one disappear, as on Netflix.
+- **Top 10 rows** have outlined numbers in front of each title (`media/topmenu/rank_nf/`).
+- **Watched icons kept:** the tick and the percentage circle, top right of the big picture and of each poster (no red progress bar).
+- **OK** on a film or show opens the title page; episodes and other items keep their normal action.
+- **Enlarged card removed** (the 2.2.6–2.2.9 hover card and its buttons, section 3). Play, trailer, watched and menu will move to the new title page.
+- **Banner:** no Play / More Info buttons; OK opens the title page. It now holds **8 titles**, moves to the next one **every minute** while it has focus (stops when you go down to the rows), **Left/Right** flips through them, and dots show which one is showing.
+  - **Home banner:** the UK Top 10 series and films, one of each in turn. A small new add-on from the same repository, **Kodi Mod Mix** (`plugin.video.kodimod.mix`, in `repo/`), merges the two Fen Light+ lists. The skin requires it, so Kodi installs it with the update.
+  - Other pages keep their banner source (Skin settings), now 8 titles instead of 1.
+- Row titles line up with the tiles (60 px from the left), on Home and on the hub pages.
+- Generators: `dev/gen_topmenu_cards.py` rewritten for the new rows (the card part is gone), images from `dev/make_topmenu_media11.py`.
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)
@@ -82,6 +98,8 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 
 ## 2. Home middle: rows and cards
 
+_Since 2.3.0 the cards are the Netflix-style rows of section 0f; the badges and watched icons below still apply._
+
 - All rows use wide 16:9 cards with rounded corners and the title logo (logo drawn over the fanart when there is no landscape art). The focused card gets a white outline and a slight zoom.
 - Smaller, white, bold row titles; plain dark (#141414) background.
 - Moving Down from the hero slides the hero away and the rows sit right under the bar.
@@ -94,7 +112,10 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   - **✓ in a circle**, top right: watched (Fen Light+/Trakt play count).
   - **Percentage in a circle**, top right: part watched. For films and episodes it's how far through you are; for shows, the share of aired episodes watched. It replaced the thin red progress bar.
 
-## 3. Enlarged card (on hover)
+## 3. Enlarged card (on hover), removed in 2.3.0
+
+_Replaced by the Netflix-style rows (section 0f). Kept here as a record._
+
 
 - Resting on a row card for about 1 second shows a bigger card (480 wide, about 17% bigger than the first version). It shows a **still image** with the title logo; nothing plays by itself.
 - Meta line: **IMDb badge + rating** (replaced "Film"/"Series"), age-rating pill, seasons/episodes or running time, an HD box, then the genres.
@@ -135,7 +156,8 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
   - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup, row-title clean-up, Categories and My List sources, menu rebuild after updates);
   - `scripts/notifications.py` (upcoming releases for the bell);
   - `media/topmenu/` (PNG images, drawn by the `dev/make_topmenu_media*.py` scripts);
-  - `dev/` (card/menu generators, image scripts, `build_repo.py` for publishing).
+  - `dev/` (row/menu generators, image scripts, `build_repo.py` for publishing);
+  - `repo/plugin.video.kodimod.mix/` (the Kodi Mod Mix add-on behind the Home banner).
 - **Edited:**
   - `xml/Home.xml`, `Includes.xml`, `IncludesAnimations.xml`, `IncludesBingie.xml`, `IncludesFunctions.xml`, `IncludesHomeBingie.xml`, `IncludesHomeWidgets.xml`, `IncludesHubs.xml`, `IncludesSkinSettings.xml` and `LoginScreen.xml`;
   - `Custom_1101_StartUp.xml`, `Custom_1109_BingieSearch.xml`, `Custom_1110`–`1115` hub windows and `Custom_1119_Category2_Hub.xml`;
@@ -145,11 +167,12 @@ To go back to the old layout: Skin settings → Home menu → "Use classic side 
 
 ## Still to do
 
-- Not tested yet:
-  - pressing the watched (tick) button (it changes real Trakt history);
-  - the Trailer button (it can't run on the PC because of the YouTube problem);
-  - the power button's menu, and choosing an entry in the notifications list.
-- Maybe: the enlarged card on a Categories genre page (that page is the original Bingie grid, so it has none).
-- Watch: TMDbHelper 6.22.9's ratings sometimes stop until Kodi restarts (the card then shows TMDB instead of IMDb).
+- Netflix layout, next steps:
+  1. **Title page** (replaces the info page): still background, logo, info line, plot, Play / watched / Menu, and tabs: Episodes, Details, More like this, Previews & Extras.
+  2. **Player controls** (no Skip Intro: nothing supplies intro times).
+  3. **Profile drop-down** and top-bar polish.
+- Maybe: the new rows on a Categories genre page (that page is the original Bingie grid).
+- Not tested yet: the power button's menu, and choosing an entry in the notifications list.
+- Watch: TMDbHelper 6.22.9's ratings sometimes stop until Kodi restarts.
 - Next screens: Home bottom, Films (with the genre filter), New & Popular.
 - Copy the skin to the TV box.

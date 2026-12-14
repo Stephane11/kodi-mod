@@ -607,7 +607,7 @@
                     <left>0</left>
                     <top>578</top>
                     <width>860</width>
-                    <height>94</height>
+                    <height>88</height>
                     <align>left</align>
                     <font>Reg22</font>
                     <textcolor>E6FFFFFF</textcolor>
@@ -615,69 +615,66 @@
                     <label>$INFO[Container(1508).ListItem.Plot]</label>
                 </control>
 
-                <!-- Play / More Info (design: white "Play" pill with icon, grey "More Info" pill, no icon) -->
-                <control type="group">
-                    <left>0</left>
-                    <top>694</top>
-                    <width>600</width>
-                    <height>50</height>
-                    <visible>Control.IsVisible(1508)</visible>
-                    <!-- Play -->
-                    <control type="image">
-                        <visible>Control.HasFocus(1508) + String.IsEmpty(Window(Home).Property(spotlightinfo))</visible>
-                        <left>-5</left>
-                        <top>-5</top>
-                        <width>126</width>
-                        <height>60</height>
-                        <texture border="30" colordiffuse="FFFFFFFF">topmenu/pill50_outline.png</texture>
-                    </control>
-                    <control type="image">
-                        <width>116</width>
-                        <height>50</height>
-                        <texture border="25" colordiffuse="$VAR[TopHeroPlayBg]">topmenu/pill50.png</texture>
-                    </control>
-                    <control type="image">
-                        <left>21</left>
-                        <top>14</top>
-                        <width>22</width>
-                        <height>22</height>
-                        <texture colordiffuse="$VAR[TopHeroPlayText]">topmenu/play.png</texture>
-                    </control>
-                    <control type="label">
-                        <left>50</left>
-                        <width>60</width>
-                        <height>50</height>
-                        <aligny>center</aligny>
-                        <font>Bold22</font>
-                        <textcolor>$VAR[TopHeroPlayText]</textcolor>
-                        <label>$LOCALIZE[208]</label>
-                    </control>
-                    <!-- More Info -->
-                    <control type="group">
-                        <left>128</left>
-                        <control type="image">
-                            <visible>Control.HasFocus(1508) + !String.IsEmpty(Window(Home).Property(spotlightinfo))</visible>
-                            <left>-5</left>
-                            <top>-5</top>
-                            <width>148</width>
-                            <height>60</height>
-                            <texture border="30" colordiffuse="FFFFFFFF">topmenu/pill50_outline.png</texture>
-                        </control>
-                        <control type="image">
-                            <width>138</width>
-                            <height>50</height>
-                            <texture border="25" colordiffuse="$VAR[TopHeroInfoBg]">topmenu/pill50.png</texture>
-                        </control>
-                        <control type="label">
-                            <width>138</width>
-                            <height>50</height>
-                            <align>center</align>
-                            <aligny>center</aligny>
-                            <font>Bold22</font>
-                            <textcolor>$VAR[TopHeroInfoText]</textcolor>
-                            <label>$LOCALIZE[31838]</label>
-                        </control>
-                    </control>
+                <!-- (2.3.0) no Play / More Info buttons: OK opens the info page, Left/Right flip through the titles -->
+            </control>
+
+            <!-- which of the banner titles is showing (one dot per title) -->
+            <control type="grouplist">
+                <visible>Integer.IsGreater(Container(1508).NumItems,1)</visible>
+                <left>0</left>
+                <top>766</top>
+                <width>tophero_width</width>
+                <height>12</height>
+                <orientation>horizontal</orientation>
+                <align>center</align>
+                <itemgap>10</itemgap>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,0)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot1]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,1)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot2]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,2)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot3]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,3)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot4]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,4)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot5]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,5)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot6]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,6)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot7]">topmenu/circle.png</texture>
+                </control>
+                <control type="image">
+                    <visible>Integer.IsGreater(Container(1508).NumItems,7)</visible>
+                    <width>12</width>
+                    <height>12</height>
+                    <texture colordiffuse="$VAR[TopHeroDot8]">topmenu/circle.png</texture>
                 </control>
             </control>
 
@@ -810,6 +807,38 @@
     <!-- ============================================================ -->
     <!-- VARIABLES                                                     -->
     <!-- ============================================================ -->
+    <variable name="TopHeroDot1">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,1)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot2">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,2)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot3">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,3)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot4">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,4)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot5">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,5)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot6">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,6)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot7">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,7)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
+    <variable name="TopHeroDot8">
+        <value condition="Integer.IsEqual(Container(1508).CurrentItem,8)">FFFFFFFF</value>
+        <value>59FFFFFF</value>
+    </variable>
     <variable name="TopHeroType">
         <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie)">$LOCALIZE[320252]</value>
         <value condition="String.IsEqual(Container(1508).ListItem.DBType,tvshow) | String.IsEqual(Container(1508).ListItem.DBType,season) | String.IsEqual(Container(1508).ListItem.DBType,episode)">$LOCALIZE[320251]</value>
@@ -1366,7 +1395,7 @@
         </definition>
     </include>
 
-    <!-- ===== generated (gen_topmenu_cards.py): Home rows as design cards + badges ===== -->
+    <!-- ===== generated (gen_topmenu_cards.py): Netflix-style rows + badges ===== -->
     <!-- Badge rules: Recently Added = released (ListItem.Premiered) in the last 31 days;
          New Season = show whose latest season (2+) first aired in the last 31 days (scripts/topmenu_helper.py, from the Fen Light+ cache);
          TOP 10 = in the Fen Light+ "Trending UK" lists (Trakt, gb), containers 90082 (films) / 90083 (series). -->
@@ -1397,125 +1426,98 @@
         <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(8).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(8).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(8).Title)">$LOCALIZE[320247] 9 $LOCALIZE[320249]</value>
         <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(9).Title,Container(1508).ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(9).Title)">$LOCALIZE[320247] 10 $LOCALIZE[320249]</value>
     </variable>
+    <variable name="TopCardTop10Label">
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(0).Title,ListItem.Title)">$LOCALIZE[320247] 1 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(1).Title,ListItem.Title)">$LOCALIZE[320247] 2 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(2).Title,ListItem.Title)">$LOCALIZE[320247] 3 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(3).Title,ListItem.Title)">$LOCALIZE[320247] 4 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(4).Title,ListItem.Title)">$LOCALIZE[320247] 5 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(5).Title,ListItem.Title)">$LOCALIZE[320247] 6 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(6).Title,ListItem.Title)">$LOCALIZE[320247] 7 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(7).Title,ListItem.Title)">$LOCALIZE[320247] 8 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(8).Title,ListItem.Title)">$LOCALIZE[320247] 9 $LOCALIZE[320248]</value>
+        <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Title) + String.IsEqual(Container(90082).ListItemAbsolute(9).Title,ListItem.Title)">$LOCALIZE[320247] 10 $LOCALIZE[320248]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(0).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(0).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(0).Title)">$LOCALIZE[320247] 1 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(1).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(1).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(1).Title)">$LOCALIZE[320247] 2 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(2).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(2).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(2).Title)">$LOCALIZE[320247] 3 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(3).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(3).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(3).Title)">$LOCALIZE[320247] 4 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(4).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(4).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(4).Title)">$LOCALIZE[320247] 5 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(5).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(5).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(5).Title)">$LOCALIZE[320247] 6 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(6).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(6).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(6).Title)">$LOCALIZE[320247] 7 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(7).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(7).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(7).Title)">$LOCALIZE[320247] 8 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(8).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(8).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(8).Title)">$LOCALIZE[320247] 9 $LOCALIZE[320249]</value>
+        <value condition="!String.IsEqual(ListItem.DBType,movie) + [String.IsEqual(Container(90083).ListItemAbsolute(9).Title,ListItem.Title) | String.IsEqual(Container(90083).ListItemAbsolute(9).Title,ListItem.TVShowTitle)] + !String.IsEmpty(Container(90083).ListItemAbsolute(9).Title)">$LOCALIZE[320247] 10 $LOCALIZE[320249]</value>
+    </variable>
     <include name="TopMenu_Fixed_Focus_Navigation">
-        <!-- rows below the spotlight slide up 130 (not the full 250) so the enlarged card has room under the top bar; the hover card follows (+120) -->
-        <animation effect="slide" end="0,-130" time="300" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,4)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,6)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,8)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,10)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,12)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,14)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,16)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,18)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,20)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,22)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,24)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,26)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,28)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,30)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,32)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,34)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,36)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,38)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,40)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,42)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,44)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,46)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,48)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,50)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,52)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,54)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,56)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,58)">Conditional</animation>
-        <animation effect="slide" end="0,-226" time="300" condition="Integer.IsGreater(Container(77777).Position,60)">Conditional</animation>
+        <!-- grouplist 77777: banner (1508) = position 0, then row N = title 2N-1 + tiles 2N. Each row is 760 px (title 40 + tiles 720). -->
+        <animation effect="slide" end="0,-248" time="300" tween="cubic" easing="out" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,2)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,4)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,6)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,8)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,10)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,12)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,14)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,16)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,18)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,20)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,22)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,24)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,26)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,28)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,30)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,32)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,34)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,36)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,38)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,40)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,42)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,44)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,46)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,48)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,50)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,52)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,54)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,56)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,58)">Conditional</animation>
+        <animation effect="slide" end="0,-760" time="300" tween="cubic" easing="out" condition="Integer.IsGreater(Container(77777).Position,60)">Conditional</animation>
     </include>
     <include name="Bingie_TopMenu_AutoPreview" />
     <variable name="TopCardPercent">
         <value condition="Integer.IsGreater(ListItem.PercentPlayed,0)">$INFO[ListItem.PercentPlayed]</value>
         <value>$INFO[ListItem.Property(watchedprogress)]</value>
     </variable>
-    <!-- landscape card row (used for every widget row while the top-menu layout is on) -->
+    <!-- every widget row while the top-menu layout is on -->
     <include name="widget_layout_topmenu">
-        <height>186</height>
-        <itemlayout width="282" height="186">
+        <height>720</height>
+        <focusposition>0</focusposition>
+        <movement>0</movement>
+        <itemlayout width="308" height="720" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <left>137</left>
-                <width>274</width>
-                <height>154</height>
+            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <control type="group">
+                <left>60</left>
+                <top>50</top>
+                <width>290</width>
+                <height>482</height>
                 <control type="image">
-                    <texture colordiffuse="FF2A2A2A">topmenu/card_mask.png</texture>
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_poster_mask.png</texture>
                 </control>
                 <control type="image">
-                    <texture background="true" diffuse="topmenu/card_mask.png">$VAR[LandscapeImage]</texture>
+                    <texture background="true" diffuse="topmenu/nf_poster_mask.png">$VAR[TopCardPoster]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                 </control>
-                <control type="image">
-                    <!-- no landscape art: put the clear logo over the fanart, like the design -->
-                    <left>24</left>
-                    <top>30</top>
-                    <width>226</width>
-                    <height>94</height>
-                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
-                    <aspectratio align="center" aligny="center">keep</aspectratio>
-                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
-                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
-                </control>
             <control type="image">
-                <left>4</left>
+                <left>6</left>
                 <top>0</top>
                 <width>20</width>
                 <height>28</height>
                 <texture>topmenu/top10_tag.png</texture>
                 <visible>$EXP[TopCardIsTop10]</visible>
             </control>
-            <control type="group">
-                <left>81</left>
-                <top>132</top>
-                <width>112</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>112</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>112</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320256]</label>
-                </control>
-            </control>
-            <control type="group">
-                <left>89</left>
-                <top>132</top>
-                <width>96</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>96</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>96</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320257]</label>
-                </control>
-            </control>
             <control type="image">
                 <!-- watched (Fen Light+ / Trakt play count) -->
-                <left>236</left>
+                <left>252</left>
                 <top>6</top>
                 <width>32</width>
                 <height>32</height>
@@ -1523,7 +1525,8 @@
                 <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
             </control>
             <control type="group">
-                <left>232</left>
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>248</left>
                 <top>4</top>
                 <width>38</width>
                 <height>38</height>
@@ -1542,105 +1545,156 @@
                 </control>
             </control>
             </control>
+            </control>
         </itemlayout>
-        <focusedlayout width="282" height="186">
+        <focusedlayout width="946" height="720" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-                <left>137</left>
-                <width>274</width>
-                <height>154</height>
-                <animation effect="zoom" start="100" end="104" center="auto" time="150" tween="sine" condition="Control.HasFocus($PARAM[widgetid])">Conditional</animation>
+                <left>60</left>
+                <top>14</top>
+                <width>920</width>
+                <height>518</height>
                 <control type="image">
-                    <texture colordiffuse="FF2A2A2A">topmenu/card_mask.png</texture>
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_big_mask.png</texture>
                 </control>
                 <control type="image">
-                    <texture background="true" diffuse="topmenu/card_mask.png">$VAR[LandscapeImage]</texture>
-                    <aspectratio scalediffuse="false">scale</aspectratio>
+                    <fadetime>200</fadetime>
+                    <texture background="true" diffuse="topmenu/nf_big_mask.png">$VAR[TopCardBigArt]</texture>
+                    <aspectratio scalediffuse="false" aligny="top">scale</aspectratio>
                 </control>
                 <control type="image">
-                    <!-- no landscape art: put the clear logo over the fanart, like the design -->
-                    <left>24</left>
-                    <top>30</top>
-                    <width>226</width>
-                    <height>94</height>
-                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
-                    <aspectratio align="center" aligny="center">keep</aspectratio>
-                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
-                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                    <texture>topmenu/nf_big_shade.png</texture>
                 </control>
-            <control type="image">
-                <left>4</left>
-                <top>0</top>
-                <width>20</width>
-                <height>28</height>
-                <texture>topmenu/top10_tag.png</texture>
-                <visible>$EXP[TopCardIsTop10]</visible>
-            </control>
-            <control type="group">
-                <left>81</left>
-                <top>132</top>
-                <width>112</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+                <!-- title logo bottom left (the title in text when there is no logo and no landscape art) -->
                 <control type="image">
-                    <width>112</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                    <left>36</left>
+                    <top>334</top>
+                    <width>400</width>
+                    <height>150</height>
+                    <fadetime>200</fadetime>
+                    <aspectratio align="left" aligny="bottom">keep</aspectratio>
+                    <texture background="true">$VAR[TopCardLogo]</texture>
+                    <visible>$EXP[TopCardHasLogo]</visible>
                 </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>112</width>
-                    <height>22</height>
-                    <font>Bold14</font>
+                <control type="textbox">
+                    <left>36</left>
+                    <top>334</top>
+                    <width>560</width>
+                    <height>150</height>
+                    <aligny>bottom</aligny>
+                    <font>Bold40</font>
                     <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320256]</label>
+                    <shadowcolor>99000000</shadowcolor>
+                    <label>$VAR[TopCardTitle]</label>
+                    <visible>!$EXP[TopCardHasLogo] + !$EXP[TopCardHasLandscape]</visible>
                 </control>
-            </control>
-            <control type="group">
-                <left>89</left>
-                <top>132</top>
-                <width>96</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>96</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
+                <!-- badges bottom right: No. 3 in Films at the edge, Recently added / New season left of it
+                     (placed by hand: text inside a grouplist is not drawn in a list layout) -->
+                <control type="group">
+                    <left>696</left>
+                    <top>456</top>
+                    <width>204</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsTop10]</visible>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/top10.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>158</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$VAR[TopCardTop10Label]</label>
+                    </control>
                 </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>96</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320257]</label>
+                <control type="group">
+                    <left>712</left>
+                    <top>456</top>
+                    <width>188</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsRecent]</visible>
+                    <animation effect="slide" end="-214,0" time="0" condition="$EXP[TopCardIsTop10]">Conditional</animation>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/recent.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>142</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$LOCALIZE[320250]</label>
+                    </control>
                 </control>
-            </control>
+                <control type="group">
+                    <left>730</left>
+                    <top>456</top>
+                    <width>170</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsNewSeason]</visible>
+                    <animation effect="slide" end="-214,0" time="0" condition="$EXP[TopCardIsTop10]">Conditional</animation>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/recent.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>124</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$LOCALIZE[320257]</label>
+                    </control>
+                </control>
             <control type="image">
                 <!-- watched (Fen Light+ / Trakt play count) -->
-                <left>236</left>
-                <top>6</top>
-                <width>32</width>
-                <height>32</height>
+                <left>864</left>
+                <top>12</top>
+                <width>44</width>
+                <height>44</height>
                 <texture>topmenu/card_watched.png</texture>
                 <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
             </control>
             <control type="group">
-                <left>232</left>
-                <top>4</top>
-                <width>38</width>
-                <height>38</height>
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>857</left>
+                <top>10</top>
+                <width>53</width>
+                <height>53</height>
                 <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
                 <control type="image">
                     <texture>topmenu/card_percent.png</texture>
                 </control>
                 <control type="label">
-                    <width>38</width>
-                    <height>38</height>
-                    <font>Bold12</font>
+                    <width>53</width>
+                    <height>53</height>
+                    <font>Bold16</font>
                     <textcolor>FFFFFFFF</textcolor>
                     <align>center</align>
                     <aligny>center</aligny>
@@ -1650,11 +1704,199 @@
                 <control type="image">
                     <left>-5</left>
                     <top>-5</top>
-                    <width>284</width>
-                    <height>164</height>
-                    <texture border="14">topmenu/card_focus.png</texture>
+                    <width>930</width>
+                    <height>528</height>
+                    <texture>topmenu/nf_big_focus.png</texture>
                     <visible>Control.HasFocus($PARAM[widgetid])</visible>
                 </control>
+            </control>
+            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15) -->
+            <control type="grouplist">
+                <left>60</left>
+                <top>552</top>
+                <width>920</width>
+                <height>40</height>
+                <orientation>horizontal</orientation>
+                <itemgap>0</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <!-- buttons, not labels: inside a list layout only buttons take an auto width -->
+                <control type="button">
+                    <width>auto</width>
+                    <height>40</height>
+                    <textoffsetx>0</textoffsetx>
+                    <aligny>center</aligny>
+                    <font>Bold24</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus />
+                    <texturefocus />
+                    <label>$VAR[TopCardType]$INFO[ListItem.Genre,[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[ListItem.Year,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardLength,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardMpaaDot]</label>
+                </control>
+                <control type="button">
+                    <visible>!String.IsEmpty(ListItem.Mpaa)</visible>
+                    <left>12</left>
+                    <top>3</top>
+                    <width min="34">auto</width>
+                    <height>34</height>
+                    <textoffsetx>8</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>Bold18</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <texturefocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturefocus>
+                    <label>$VAR[TopCardMPAA]</label>
+                </control>
+            </control>
+            <!-- plot, 2 lines -->
+            <control type="textbox">
+                <left>60</left>
+                <top>598</top>
+                <width>920</width>
+                <height>72</height>
+                <font>Reg26</font>
+                <align>left</align>
+                <textcolor>E6FFFFFF</textcolor>
+                <autoscroll>false</autoscroll>
+                <label>$INFO[ListItem.Plot]</label>
+            </control>
+            <include content="HiddenWidgetButton">
+                <param name="widget" value="TopMenu" />
+                <param name="widgetstyle" value="landscape" />
+                <param name="widgetid" value="$PARAM[widgetid]" />
+            </include>
+        </focusedlayout>
+        <itemlayout width="308" height="720" condition="!Control.HasFocus($PARAM[widgetid])">
+            <control type="group">
+            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <control type="group">
+                <left>60</left>
+                <top>14</top>
+                <width>292</width>
+                <height>164</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_small_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/nf_small_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: the clear logo over the fanart -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>244</width>
+                    <height>104</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>254</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>250</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
+            </control>
+        </itemlayout>
+        <focusedlayout width="308" height="720" condition="!Control.HasFocus($PARAM[widgetid])">
+            <control type="group">
+            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <control type="group">
+                <left>60</left>
+                <top>14</top>
+                <width>292</width>
+                <height>164</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_small_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/nf_small_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: the clear logo over the fanart -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>244</width>
+                    <height>104</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>254</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>250</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
             </control>
             <include content="HiddenWidgetButton">
                 <param name="widget" value="TopMenu" />
@@ -1663,7 +1905,7 @@
             </include>
         </focusedlayout>
     </include>
-    <!-- numbered "Top 10" row (Home only) -->
+    <!-- numbered "Top 10" rows (Home only) -->
     <include name="TopMenuTop10Row">
         <param name="id" />
         <param name="label" />
@@ -1674,7 +1916,7 @@
                 <visible>Container($PARAM[id]).IsUpdating | Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
                 <include>TopMenu_Fixed_Focus_Navigation</include>
                 <control type="label">
-                    <left>135</left>
+                    <left>60</left>
                     <width>1500</width>
                     <height>40</height>
                     <font>Bold26</font>
@@ -1687,7 +1929,9 @@
                 <visible>Container($PARAM[id]).IsUpdating | Integer.IsGreater(Container($PARAM[id]).NumItems,0)</visible>
                 <orientation>horizontal</orientation>
                 <width>100%</width>
-                <height>226</height>
+                <height>720</height>
+                <focusposition>0</focusposition>
+                <movement>0</movement>
                 <include>ScrollTime</include>
                 <preloaditems>2</preloaditems>
                 <include content="WidgetBaseBingieIncludes">
@@ -1697,71 +1941,40 @@
                 <onfocus>SetProperty(TopCardPath,"$PARAM[path]",home)</onfocus>
                 <onfocus>SetProperty(TMDbHelper.WidgetContainer,$PARAM[id],home)</onfocus>
                 <include>TopCardOpenOnClick</include>
-                <itemlayout width="288" height="226">
+        <itemlayout width="428" height="720" condition="Control.HasFocus($PARAM[id])">
+            <control type="group">
+            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
             <control type="image">
-                <left>137</left>
-                <width>170</width>
-                <height>194</height>
-                <texture>$INFO[ListItem.CurrentItem,topmenu/rank/,.png]</texture>
+                <left>30</left>
+                <top>232</top>
+                <width>150</width>
+                <height>300</height>
+                <aspectratio align="right" aligny="bottom">keep</aspectratio>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank_nf/,.png]</texture>
             </control>
             <control type="group">
-                <left>279</left>
-                <width>137</width>
-                <height>194</height>
+                <left>180</left>
+                <top>50</top>
+                <width>290</width>
+                <height>482</height>
                 <control type="image">
-                    <texture colordiffuse="FF2A2A2A">topmenu/poster_mask.png</texture>
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_poster_mask.png</texture>
                 </control>
                 <control type="image">
-                    <texture background="true" diffuse="topmenu/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
+                    <texture background="true" diffuse="topmenu/nf_poster_mask.png">$VAR[TopCardPoster]</texture>
                     <aspectratio scalediffuse="false">scale</aspectratio>
                 </control>
-            <control type="group">
-                <left>12</left>
-                <top>172</top>
-                <width>112</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>112</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>112</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320256]</label>
-                </control>
-            </control>
-            <control type="group">
-                <left>20</left>
-                <top>172</top>
-                <width>96</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>96</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>96</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320257]</label>
-                </control>
+            <control type="image">
+                <left>6</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
             </control>
             <control type="image">
                 <!-- watched (Fen Light+ / Trakt play count) -->
-                <left>99</left>
+                <left>252</left>
                 <top>6</top>
                 <width>32</width>
                 <height>32</height>
@@ -1769,7 +1982,8 @@
                 <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
             </control>
             <control type="group">
-                <left>95</left>
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>248</left>
                 <top>4</top>
                 <width>38</width>
                 <height>38</height>
@@ -1788,92 +2002,164 @@
                 </control>
             </control>
             </control>
-                </itemlayout>
-                <focusedlayout width="288" height="226">
+            </control>
+        </itemlayout>
+        <focusedlayout width="1096" height="720" condition="Control.HasFocus($PARAM[id])">
             <control type="image">
-                <left>137</left>
-                <width>170</width>
-                <height>194</height>
-                <texture>$INFO[ListItem.CurrentItem,topmenu/rank/,.png]</texture>
-            </control>
-            <control type="group">
-                <left>279</left>
-                <width>137</width>
-                <height>194</height>
-                <animation effect="zoom" start="100" end="104" center="auto" time="150" tween="sine" condition="Control.HasFocus($PARAM[id])">Conditional</animation>
-                <control type="image">
-                    <texture colordiffuse="FF2A2A2A">topmenu/poster_mask.png</texture>
-                </control>
-                <control type="image">
-                    <texture background="true" diffuse="topmenu/poster_mask.png">$INFO[ListItem.Art(poster)]</texture>
-                    <aspectratio scalediffuse="false">scale</aspectratio>
-                </control>
-            <control type="group">
-                <left>12</left>
-                <top>172</top>
-                <width>112</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsRecent] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>112</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>112</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320256]</label>
-                </control>
-            </control>
-            <control type="group">
                 <left>20</left>
-                <top>172</top>
-                <width>96</width>
-                <height>22</height>
-                <visible>$EXP[TopCardIsNewSeason] + !Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
-                <control type="image">
-                    <width>96</width>
-                    <height>22</height>
-                    <texture border="4,4,4,0">topmenu/card_badge.png</texture>
-                </control>
-                <control type="label">
-                    <top>1</top>
-                    <width>96</width>
-                    <height>22</height>
-                    <font>Bold14</font>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <label>$LOCALIZE[320257]</label>
-                </control>
+                <top>192</top>
+                <width>210</width>
+                <height>340</height>
+                <aspectratio align="right" aligny="bottom">keep</aspectratio>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank_nf/,.png]</texture>
             </control>
+            <control type="group">
+                <left>210</left>
+                <top>14</top>
+                <width>920</width>
+                <height>518</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_big_mask.png</texture>
+                </control>
+                <control type="image">
+                    <fadetime>200</fadetime>
+                    <texture background="true" diffuse="topmenu/nf_big_mask.png">$VAR[TopCardBigArt]</texture>
+                    <aspectratio scalediffuse="false" aligny="top">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <texture>topmenu/nf_big_shade.png</texture>
+                </control>
+                <!-- title logo bottom left (the title in text when there is no logo and no landscape art) -->
+                <control type="image">
+                    <left>36</left>
+                    <top>334</top>
+                    <width>400</width>
+                    <height>150</height>
+                    <fadetime>200</fadetime>
+                    <aspectratio align="left" aligny="bottom">keep</aspectratio>
+                    <texture background="true">$VAR[TopCardLogo]</texture>
+                    <visible>$EXP[TopCardHasLogo]</visible>
+                </control>
+                <control type="textbox">
+                    <left>36</left>
+                    <top>334</top>
+                    <width>560</width>
+                    <height>150</height>
+                    <aligny>bottom</aligny>
+                    <font>Bold40</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <shadowcolor>99000000</shadowcolor>
+                    <label>$VAR[TopCardTitle]</label>
+                    <visible>!$EXP[TopCardHasLogo] + !$EXP[TopCardHasLandscape]</visible>
+                </control>
+                <!-- badges bottom right: No. 3 in Films at the edge, Recently added / New season left of it
+                     (placed by hand: text inside a grouplist is not drawn in a list layout) -->
+                <control type="group">
+                    <left>696</left>
+                    <top>456</top>
+                    <width>204</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsTop10]</visible>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/top10.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>158</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$VAR[TopCardTop10Label]</label>
+                    </control>
+                </control>
+                <control type="group">
+                    <left>712</left>
+                    <top>456</top>
+                    <width>188</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsRecent]</visible>
+                    <animation effect="slide" end="-214,0" time="0" condition="$EXP[TopCardIsTop10]">Conditional</animation>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/recent.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>142</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$LOCALIZE[320250]</label>
+                    </control>
+                </control>
+                <control type="group">
+                    <left>730</left>
+                    <top>456</top>
+                    <width>170</width>
+                    <height>42</height>
+                    <visible>$EXP[TopCardIsNewSeason]</visible>
+                    <animation effect="slide" end="-214,0" time="0" condition="$EXP[TopCardIsTop10]">Conditional</animation>
+                    <control type="image">
+                        <texture border="8" colordiffuse="B3000000">topmenu/round8.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left>
+                        <top>10</top>
+                        <width>22</width>
+                        <height>22</height>
+                        <aspectratio>keep</aspectratio>
+                        <texture>topmenu/recent.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>40</left>
+                        <width>124</width>
+                        <height>42</height>
+                        <aligny>center</aligny>
+                        <font>Bold18</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$LOCALIZE[320257]</label>
+                    </control>
+                </control>
             <control type="image">
                 <!-- watched (Fen Light+ / Trakt play count) -->
-                <left>99</left>
-                <top>6</top>
-                <width>32</width>
-                <height>32</height>
+                <left>864</left>
+                <top>12</top>
+                <width>44</width>
+                <height>44</height>
                 <texture>topmenu/card_watched.png</texture>
                 <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
             </control>
             <control type="group">
-                <left>95</left>
-                <top>4</top>
-                <width>38</width>
-                <height>38</height>
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>857</left>
+                <top>10</top>
+                <width>53</width>
+                <height>53</height>
                 <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
                 <control type="image">
                     <texture>topmenu/card_percent.png</texture>
                 </control>
                 <control type="label">
-                    <width>38</width>
-                    <height>38</height>
-                    <font>Bold12</font>
+                    <width>53</width>
+                    <height>53</height>
+                    <font>Bold16</font>
                     <textcolor>FFFFFFFF</textcolor>
                     <align>center</align>
                     <aligny>center</aligny>
@@ -1883,13 +2169,212 @@
                 <control type="image">
                     <left>-5</left>
                     <top>-5</top>
-                    <width>147</width>
-                    <height>204</height>
-                    <texture border="14">topmenu/poster_focus.png</texture>
+                    <width>930</width>
+                    <height>528</height>
+                    <texture>topmenu/nf_big_focus.png</texture>
                     <visible>Control.HasFocus($PARAM[id])</visible>
                 </control>
             </control>
-                </focusedlayout>
+            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15) -->
+            <control type="grouplist">
+                <left>210</left>
+                <top>552</top>
+                <width>920</width>
+                <height>40</height>
+                <orientation>horizontal</orientation>
+                <itemgap>0</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <!-- buttons, not labels: inside a list layout only buttons take an auto width -->
+                <control type="button">
+                    <width>auto</width>
+                    <height>40</height>
+                    <textoffsetx>0</textoffsetx>
+                    <aligny>center</aligny>
+                    <font>Bold24</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus />
+                    <texturefocus />
+                    <label>$VAR[TopCardType]$INFO[ListItem.Genre,[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[ListItem.Year,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardLength,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardMpaaDot]</label>
+                </control>
+                <control type="button">
+                    <visible>!String.IsEmpty(ListItem.Mpaa)</visible>
+                    <left>12</left>
+                    <top>3</top>
+                    <width min="34">auto</width>
+                    <height>34</height>
+                    <textoffsetx>8</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>Bold18</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FFFFFFFF</focusedcolor>
+                    <texturenofocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <texturefocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturefocus>
+                    <label>$VAR[TopCardMPAA]</label>
+                </control>
+            </control>
+            <!-- plot, 2 lines -->
+            <control type="textbox">
+                <left>210</left>
+                <top>598</top>
+                <width>920</width>
+                <height>72</height>
+                <font>Reg26</font>
+                <align>left</align>
+                <textcolor>E6FFFFFF</textcolor>
+                <autoscroll>false</autoscroll>
+                <label>$INFO[ListItem.Plot]</label>
+            </control>
+        </focusedlayout>
+        <itemlayout width="372" height="720" condition="!Control.HasFocus($PARAM[id])">
+            <control type="group">
+            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
+            <control type="image">
+                <left>50</left>
+                <top>14</top>
+                <width>74</width>
+                <height>164</height>
+                <aspectratio align="right" aligny="bottom">keep</aspectratio>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank_nf/,.png]</texture>
+            </control>
+            <control type="group">
+                <left>124</left>
+                <top>14</top>
+                <width>292</width>
+                <height>164</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_small_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/nf_small_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: the clear logo over the fanart -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>244</width>
+                    <height>104</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>254</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>250</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
+            </control>
+        </itemlayout>
+        <focusedlayout width="372" height="720" condition="!Control.HasFocus($PARAM[id])">
+            <control type="group">
+            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
+            <control type="image">
+                <left>50</left>
+                <top>14</top>
+                <width>74</width>
+                <height>164</height>
+                <aspectratio align="right" aligny="bottom">keep</aspectratio>
+                <texture>$INFO[ListItem.CurrentItem,topmenu/rank_nf/,.png]</texture>
+            </control>
+            <control type="group">
+                <left>124</left>
+                <top>14</top>
+                <width>292</width>
+                <height>164</height>
+                <control type="image">
+                    <texture colordiffuse="FF2A2A2A">topmenu/nf_small_mask.png</texture>
+                </control>
+                <control type="image">
+                    <texture background="true" diffuse="topmenu/nf_small_mask.png">$VAR[LandscapeImage]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <!-- no landscape art: the clear logo over the fanart -->
+                    <left>24</left>
+                    <top>30</top>
+                    <width>244</width>
+                    <height>104</height>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <aspectratio align="center" aligny="center">keep</aspectratio>
+                    <visible>String.IsEmpty(ListItem.Art(landscape)) + String.IsEmpty(ListItem.Art(tvshow.landscape)) + String.IsEmpty(ListItem.Art(season.landscape))</visible>
+                    <visible>!String.IsEqual(ListItem.DBType,episode)</visible>
+                </control>
+            <control type="image">
+                <left>4</left>
+                <top>0</top>
+                <width>20</width>
+                <height>28</height>
+                <texture>topmenu/top10_tag.png</texture>
+                <visible>$EXP[TopCardIsTop10]</visible>
+            </control>
+            <control type="image">
+                <!-- watched (Fen Light+ / Trakt play count) -->
+                <left>254</left>
+                <top>6</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="group">
+                <!-- part watched: percentage in a circle; films/episodes = resume point, shows = episodes watched -->
+                <left>250</left>
+                <top>4</top>
+                <width>38</width>
+                <height>38</height>
+                <visible>!Integer.IsGreater(ListItem.PlayCount,0) + [Integer.IsGreater(ListItem.PercentPlayed,0) | Integer.IsGreater(ListItem.Property(watchedprogress),0)]</visible>
+                <control type="image">
+                    <texture>topmenu/card_percent.png</texture>
+                </control>
+                <control type="label">
+                    <width>38</width>
+                    <height>38</height>
+                    <font>Bold12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$VAR[TopCardPercent]%</label>
+                </control>
+            </control>
+            </control>
+            </control>
+        </focusedlayout>
                 <content target="videos" browse="never" limit="10">$PARAM[path]</content>
             </control>
         </definition>
@@ -1906,8 +2391,6 @@
             <param name="path" value="plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=trakt_movies_trending_uk" />
         </include>
     </include>
-    <!-- ===== end generated cards block ===== -->
-    <!-- ===== generated hover card ===== -->
     <variable name="TopCardType">
         <value condition="String.IsEqual(ListItem.DBType,movie)">$LOCALIZE[320252]</value>
         <value condition="String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)">$LOCALIZE[320251]</value>
@@ -1955,13 +2438,23 @@
         <value>ff6d6d6e</value>
     </variable>
     <variable name="TopCardLength">
-        <value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode,:E,]$INFO[ListItem.Title,  ,]</value>
+        <value condition="String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Season,S,]$INFO[ListItem.Episode,:E,]</value>
         <value condition="!String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Property(TotalSeasons))">$INFO[ListItem.Property(TotalSeasons)] $LOCALIZE[320254]</value>
         <value condition="!String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Property(TotalEpisodes))">$INFO[ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
         <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration) + String.IsEqual(ListItem.Duration(h),0)">$INFO[ListItem.Duration(mm)]m</value>
         <value condition="String.IsEqual(ListItem.DBType,movie) + !String.IsEmpty(ListItem.Duration)">$INFO[ListItem.Duration(h)]h $INFO[ListItem.Duration(mm)]m</value>
     </variable>
-    <variable name="TopCardFanart">
+    <variable name="TopCardMpaaDot">
+        <value condition="!String.IsEmpty(ListItem.Mpaa)">[COLOR 80FFFFFF]  •[/COLOR]</value>
+    </variable>
+    <expression name="TopCardHasLogo">!String.IsEmpty(ListItem.Art(clearlogo)) | !String.IsEmpty(ListItem.Art(tvshow.clearlogo))</expression>
+    <expression name="TopCardHasLandscape">!String.IsEmpty(ListItem.Art(landscape)) | !String.IsEmpty(ListItem.Art(tvshow.landscape))</expression>
+    <!-- big tile: fanart under the logo; landscape art (title already in the picture) when there is no logo -->
+    <variable name="TopCardBigArt">
+        <value condition="$EXP[TopCardHasLogo] + !String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+        <value condition="$EXP[TopCardHasLogo] + !String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(tvshow.landscape))">$INFO[ListItem.Art(tvshow.landscape)]</value>
         <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
         <value condition="!String.IsEmpty(ListItem.Art(tvshow.fanart))">$INFO[ListItem.Art(tvshow.fanart)]</value>
         <value>$VAR[LandscapeImage]</value>
@@ -1970,568 +2463,23 @@
         <value condition="!String.IsEmpty(ListItem.Art(clearlogo))">$INFO[ListItem.Art(clearlogo)]</value>
         <value>$INFO[ListItem.Art(tvshow.clearlogo)]</value>
     </variable>
-    <variable name="TopCardShownFanart">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Fanart)]</value>
-        <value>$VAR[TopCardFanart]</value>
+    <variable name="TopCardTitle">
+        <value condition="!String.IsEmpty(ListItem.TVShowTitle)">$INFO[ListItem.TVShowTitle]</value>
+        <value>$INFO[ListItem.Label]</value>
     </variable>
-    <variable name="TopCardShownLogo">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Logo)]</value>
-        <value>$VAR[TopCardLogo]</value>
+    <!-- episodes and seasons use the show's poster -->
+    <variable name="TopCardPoster">
+        <value condition="!String.IsEmpty(ListItem.Art(poster)) + !String.IsEqual(ListItem.DBType,episode)">$INFO[ListItem.Art(poster)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(tvshow.poster))">$INFO[ListItem.Art(tvshow.poster)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(season.poster))">$INFO[ListItem.Art(season.poster)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(poster))">$INFO[ListItem.Art(poster)]</value>
+        <value>$INFO[ListItem.Art(thumb)]</value>
     </variable>
-    <variable name="TopCardShownMPAA">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.MPAA)]</value>
-        <value>$VAR[TopCardMPAA]</value>
-    </variable>
-    <variable name="TopCardShownMPAAColor">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.MPAAColor)]</value>
-        <value>$VAR[TopCardMPAAColor]</value>
-    </variable>
-    <variable name="TopCardShownLength">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Length)]</value>
-        <value>$VAR[TopCardLength]</value>
-    </variable>
-    <variable name="TopCardShownGenre">
-        <value condition="ControlGroup(9400).HasFocus()">$INFO[Window(Home).Property(TopCard.Genre)]</value>
-        <value>$INFO[ListItem.Genre]</value>
-    </variable>
-    <!-- personal lists: Trakt watchlist / collection / own lists, favourites, skin My List (tick instead of +) -->
-    <expression name="TopCardIsPersonal">String.Contains(Window(Home).Property(TopCardPath),watchlist) | String.Contains(Window(Home).Property(TopCardPath),trakt_collection) | String.Contains(Window(Home).Property(TopCardPath),my_lists) | String.Contains(Window(Home).Property(TopCardPath),favorites) | String.Contains(Window(Home).Property(TopCardPath),favourites) | String.Contains(Window(Home).Property(TopCardPath),mylist)</expression>
-    <expression name="TopCardIsMedia">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,season)</expression>
-    <!-- hover: shown after 1 s without a key press (TopCard.Open bridges the key press that opens it) -->
-    <expression name="TopCardShow">$EXP[IsTopMenuLayout] + ControlGroup(77777).HasFocus() + !$EXP[IsCurrentWidgetSpotlight] + [System.IdleTime(1) | !String.IsEmpty(Window(Home).Property(TopCard.Open))] + !System.HasVisibleModalDialog + !Window.IsActive(DialogVideoInfo.xml) + [$EXP[TopCardIsMedia]]</expression>
-    <expression name="TopCardCanOpen">$EXP[IsTopMenuLayout] + !$EXP[IsCurrentWidgetSpotlight] + String.IsEmpty(Window(Home).Property(TopCard.Skip)) + [$EXP[TopCardIsMedia]]</expression>
-    <expression name="TopCardTrailerOn">ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.TrailerPlaying)) + $EXP[IsPlayingUnrecognizedContent]</expression>
-    <!-- on every row list of the top-menu layout: OK opens the enlarged card instead of playing straight away -->
+    <!-- OK on a row: films and shows open the info page (Netflix: OK = title page); anything else keeps its normal action -->
+    <expression name="TopCardIsMedia">String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)</expression>
+    <expression name="TopCardCanOpen">$EXP[IsTopMenuLayout] + !$EXP[IsCurrentWidgetSpotlight] + $EXP[TopCardIsMedia]</expression>
     <include name="TopCardOpenOnClick">
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.List,$INFO[System.CurrentControlId],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Fanart,$ESCVAR[TopCardFanart],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Logo,$ESCVAR[TopCardLogo],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.MPAA,$ESCVAR[TopCardMPAA],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.MPAAColor,$ESCVAR[TopCardMPAAColor],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Length,$ESCVAR[TopCardLength],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.DBType,$INFO[ListItem.DBType],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Mpaa,$ESCINFO[ListItem.Mpaa],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Res,$INFO[ListItem.VideoResolution],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Trailer,$ESCINFO[ListItem.Trailer],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Genre,$ESCINFO[ListItem.Genre],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Watched,$INFO[ListItem.PlayCount],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.TmdbId,$INFO[ListItem.UniqueID(tmdb)],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.TvdbId,$INFO[ListItem.UniqueID(tvdb)],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Season,$INFO[ListItem.Season],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Episode,$INFO[ListItem.Episode],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Title,$ESCINFO[ListItem.Title],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.ShowTitle,$ESCINFO[ListItem.TVShowTitle],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.ImdbNumber,$INFO[ListItem.IMDBNumber],home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetProperty(TopCard.Open,1,home)</onclick>
-        <onclick condition="$EXP[TopCardCanOpen]">SetFocus(9401)</onclick>
+        <onclick condition="$EXP[TopCardCanOpen]">Action(info)</onclick>
     </include>
-    <!-- leaving the card (Back / Up / Down / Left): stop its trailer, give focus back to the row -->
-    <include name="TopCardClose_onback">
-        <onback>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onback>
-        <onback>ClearProperty(TopCard.Open,home)</onback>
-        <onback>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onback>
-    </include>
-    <include name="TopCardClose_onup">
-        <onup>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onup>
-        <onup>ClearProperty(TopCard.Open,home)</onup>
-        <onup>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onup>
-    </include>
-    <include name="TopCardClose_ondown">
-        <ondown>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</ondown>
-        <ondown>ClearProperty(TopCard.Open,home)</ondown>
-        <ondown>SetFocus($INFO[Window(Home).Property(TopCard.List)])</ondown>
-    </include>
-    <include name="TopCardClose_onleft">
-        <onleft>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onleft>
-        <onleft>ClearProperty(TopCard.Open,home)</onleft>
-        <onleft>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onleft>
-    </include>
-    <include name="TopCardButtonNav">
-        <include>TopCardClose_onback</include>
-        <include>TopCardClose_onup</include>
-        <include>TopCardClose_ondown</include>
-    </include>
-    <!-- hand an action to the row item itself (its normal OK / info / context menu) -->
-    <include name="TopCardToRow">
-        <param name="action" />
-        <definition>
-            <onclick>RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onclick>
-            <onclick>SetProperty(TopCard.Skip,1,home)</onclick>
-            <onclick>ClearProperty(TopCard.Open,home)</onclick>
-            <onclick>SetFocus($INFO[Window(Home).Property(TopCard.List)])</onclick>
-            <onclick>Action($PARAM[action])</onclick>
-            <onclick>AlarmClock(topcardskip,ClearProperty(TopCard.Skip,home),00:02,silent)</onclick>
-        </definition>
-    </include>
-    <!-- enlarged card over the focused row card (design: captures/card new.JPG): still picture + info.
-         Hover (1 s idle) only shows it; OK moves focus to its buttons: Play (the item's normal OK),
-         Trailer (plays in the picture, OK again stops it), Menu (context menu), Watched, More (info).
-         Buttons are dimmed until OK; the focused one gets a name above it. -->
-    <include name="TopMenuHoverCard">
-        <control type="group">
-            <visible>$EXP[TopCardShow] | ControlGroup(9400).HasFocus()</visible>
-            <left>120</left>
-            <top>217</top>
-            <width>480</width>
-            <height>470</height>
-            <animation effect="slide" end="0,-180" time="0" condition="!Integer.IsGreater(Container(77777).Position,2)">Conditional</animation>
-            <animation effect="slide" end="0,120" time="0" condition="Control.IsVisible(1508) + Integer.IsGreater(Container(77777).Position,0)">Conditional</animation>
-            <animation effect="slide" end="0,20" time="0" condition="Control.HasFocus(9301) | Control.HasFocus(9302) | [ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.List),9301) | String.IsEqual(Window(Home).Property(TopCard.List),9302)]]">Conditional</animation>
-            <animation type="Visible">
-                <effect type="fade" start="0" end="100" time="200" />
-                <effect type="zoom" start="70" end="100" center="240,235" time="220" tween="cubic" easing="out" />
-            </animation>
-            <animation effect="fade" start="100" end="0" time="80">Hidden</animation>
-            <control type="image">
-                <left>-30</left>
-                <top>-24</top>
-                <width>540</width>
-                <height>530</height>
-                <texture>topmenu/hc_shadow.png</texture>
-            </control>
-            <!-- picture + logo; the trailer replaces it while it plays -->
-            <control type="image">
-                <width>480</width>
-                <height>270</height>
-                <texture colordiffuse="FF2A2A2A">topmenu/hc_media_mask.png</texture>
-            </control>
-            <control type="image">
-                <width>480</width>
-                <height>270</height>
-                <texture background="true" diffuse="topmenu/hc_media_mask.png">$VAR[TopCardShownFanart]</texture>
-                <aspectratio scalediffuse="false">scale</aspectratio>
-            </control>
-            <control type="image">
-                <top>153</top>
-                <width>480</width>
-                <height>117</height>
-                <texture colordiffuse="B3000000">topmenu/hero_shade.png</texture>
-                <visible>!$EXP[TopCardTrailerOn]</visible>
-            </control>
-            <control type="image">
-                <left>20</left>
-                <top>175</top>
-                <width>245</width>
-                <height>77</height>
-                <texture background="true">$VAR[TopCardShownLogo]</texture>
-                <aspectratio align="left" aligny="bottom">keep</aspectratio>
-                <visible>!$EXP[TopCardTrailerOn]</visible>
-            </control>
-            <control type="videowindow">
-                <width>480</width>
-                <height>270</height>
-                <visible>$EXP[TopCardTrailerOn]</visible>
-            </control>
-            <!-- panel -->
-            <control type="image">
-                <top>270</top>
-                <width>480</width>
-                <height>200</height>
-                <texture colordiffuse="FF181818">topmenu/hc_panel.png</texture>
-            </control>
-            <control type="group" id="9400">
-                <left>20</left>
-                <top>290</top>
-                <!-- dimmed while focus is still on the row: OK enters the card and lights them up -->
-                <animation effect="fade" start="100" end="35" time="150" condition="!ControlGroup(9400).HasFocus()">Conditional</animation>
-                <width>440</width>
-                <height>44</height>
-                <control type="grouplist" id="9406">
-                    <width>386</width>
-                    <height>44</height>
-                    <orientation>horizontal</orientation>
-                    <itemgap>10</itemgap>
-                    <usecontrolcoords>true</usecontrolcoords>
-                    <onright condition="Control.IsVisible(9404)">SetFocus(9404)</onright>
-                    <onright condition="!Control.IsVisible(9404)">SetFocus(9405)</onright>
-                    <include>TopCardClose_onleft</include>
-
-                <control type="button" id="9401">
-                    <width>44</width>
-                    <height>44</height>
-                    <texturenofocus>topmenu/hc_play.png</texturenofocus>
-                    <texturefocus>topmenu/hc_play_fo.png</texturefocus>
-                    <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
-                    <include>TopCardButtonNav</include>
-                    <include content="TopCardToRow"><param name="action" value="Select" /></include>
-                </control>
-                <control type="button" id="9402">
-                    <width min="120">auto</width>
-                    <height>44</height>
-                    <textoffsetx>22</textoffsetx>
-                    <font>Bold22</font>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <focusedcolor>FF141414</focusedcolor>
-                    <texturenofocus border="22">topmenu/hc_pill.png</texturenofocus>
-                    <texturefocus border="22">topmenu/hc_pill_fo.png</texturefocus>
-                    <label>$LOCALIZE[20410]</label>
-                    <animation effect="zoom" end="106" center="auto" time="120">Focus</animation>
-                    <onclick>RunScript(special://skin/scripts/topmenu_helper.py,toggletrailer)</onclick>
-                    <include>TopCardButtonNav</include>
-                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.Trailer))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.Trailer)]]</visible>
-                </control>
-                <control type="radiobutton" id="9403">
-                    <width>50</width>
-                    <height>44</height>
-                    <texturefocus />
-                    <texturenofocus />
-                    <radioposx>6</radioposx>
-                    <radioposy>0</radioposy>
-                    <radiowidth>44</radiowidth>
-                    <radioheight>44</radioheight>
-                    <textureradioofffocus>topmenu/hc_menu_fo.png</textureradioofffocus>
-                    <textureradiooffnofocus>topmenu/hc_menu.png</textureradiooffnofocus>
-                    <textureradioonfocus>topmenu/hc_menu_fo.png</textureradioonfocus>
-                    <textureradioonnofocus>topmenu/hc_menu.png</textureradioonnofocus>
-                    <selected>$EXP[TopCardIsPersonal]</selected>
-                    <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
-                    <include>TopCardButtonNav</include>
-                    <include content="TopCardToRow"><param name="action" value="ContextMenu" /></include>
-                    <onright condition="Control.IsVisible(9404)">SetFocus(9404)</onright>
-                    <onright condition="!Control.IsVisible(9404)">SetFocus(9405)</onright>
-                </control>
-                </control>
-            <control type="radiobutton" id="9404">
-                <left>342</left>
-                <width>44</width>
-                <height>44</height>
-                <texturefocus />
-                <texturenofocus />
-                <radioposx>0</radioposx>
-                <radioposy>0</radioposy>
-                <radiowidth>44</radiowidth>
-                <radioheight>44</radioheight>
-                <textureradioofffocus>topmenu/hc_watch_fo.png</textureradioofffocus>
-                <textureradiooffnofocus>topmenu/hc_watch.png</textureradiooffnofocus>
-                <textureradioonfocus>topmenu/hc_watched_fo.png</textureradioonfocus>
-                <textureradioonnofocus>topmenu/hc_watched.png</textureradioonnofocus>
-                <selected>[[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]</selected>
-                <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
-                <onclick>RunScript(special://skin/scripts/topmenu_helper.py,togglewatched)</onclick>
-                <onleft>9406</onleft>
-                <onright>9405</onright>
-                <include>TopCardButtonNav</include>
-                <visible>[[ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.DBType),movie) | String.IsEqual(Window(Home).Property(TopCard.DBType),tvshow) | String.IsEqual(Window(Home).Property(TopCard.DBType),episode)]] | [!ControlGroup(9400).HasFocus() + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode)]]]</visible>
-            </control>
-            <control type="button" id="9405">
-                <left>396</left>
-                <top>0</top>
-                <width>44</width>
-                <height>44</height>
-                <texturenofocus>topmenu/hc_more.png</texturenofocus>
-                <texturefocus>topmenu/hc_more_fo.png</texturefocus>
-                <animation effect="zoom" end="112" center="auto" time="120">Focus</animation>
-                <include>TopCardButtonNav</include>
-                <onleft condition="Control.IsVisible(9404)">SetFocus(9404)</onleft>
-                <onleft condition="!Control.IsVisible(9404)">SetFocus(9406)</onleft>
-                <include content="TopCardToRow"><param name="action" value="Info" /></include>
-            </control>
-            </control>
-            <!-- outline round the card while it has focus -->
-            <control type="image">
-                <left>-4</left>
-                <top>-4</top>
-                <width>488</width>
-                <height>478</height>
-                <texture border="14">topmenu/hc_outline.png</texture>
-                <visible>ControlGroup(9400).HasFocus()</visible>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9401)</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>12</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>left</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>$LOCALIZE[208]</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>34</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9403) + Control.IsVisible(9402)</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>82</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>center</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>Menu</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>224</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9403) + !Control.IsVisible(9402)</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>-48</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>center</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>Menu</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>94</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9404) + ![[[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]]</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>168</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>right</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>Mark as watched</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>376</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9404) + [[ControlGroup(9400).HasFocus() + Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)] | [!ControlGroup(9400).HasFocus() + Integer.IsGreater(ListItem.PlayCount,0)]]</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>168</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>right</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>Mark as unwatched</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>376</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="group">
-                <visible>Control.HasFocus(9405)</visible>
-                <animation effect="fade" start="0" end="100" time="120">Visible</animation>
-                <control type="grouplist">
-                    <left>168</left>
-                    <top>246</top>
-                    <width>300</width>
-                    <height>32</height>
-                    <orientation>horizontal</orientation>
-                    <align>right</align>
-                    <control type="button">
-                        <width min="40">auto</width>
-                        <height>32</height>
-                        <textoffsetx>12</textoffsetx>
-                        <font>Bold20</font>
-                        <align>left</align>
-                        <aligny>center</aligny>
-                        <enable>false</enable>
-                        <disabledcolor>FF141414</disabledcolor>
-                        <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
-                        <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
-                        <label>More info</label>
-                    </control>
-                </control>
-                <control type="image">
-                    <left>430</left>
-                    <top>277</top>
-                    <width>16</width>
-                    <height>9</height>
-                    <texture>topmenu/hc_tip_arrow.png</texture>
-                </control>
-            </control>
-            <control type="grouplist">
-                <left>20</left>
-                <top>354</top>
-                <width>440</width>
-                <height>34</height>
-                <orientation>horizontal</orientation>
-                <itemgap>14</itemgap>
-                <usecontrolcoords>true</usecontrolcoords>
-                <control type="group">
-                    <width>104</width>
-                    <height>34</height>
-                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.ImdbNumber)) + String.IsEqual(Container(99950).ListItem.IMDBNumber,Window(Home).Property(TopCard.ImdbNumber)) + !String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.IMDBNumber) + String.IsEqual(Container(99950).ListItem.IMDBNumber,ListItem.IMDBNumber) + !String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating))]]</visible>
-                    <control type="image">
-                        <top>4</top>
-                        <width>54</width>
-                        <height>26</height>
-                        <texture>topmenu/hc_imdb.png</texture>
-                    </control>
-                    <control type="label">
-                        <left>62</left>
-                        <width>42</width>
-                        <height>34</height>
-                        <font>Bold22</font>
-                        <textcolor>FFFFFFFF</textcolor>
-                        <aligny>center</aligny>
-                        <label>$INFO[Container(99950).ListItem.Property(IMDb_Rating)]</label>
-                    </control>
-                </control>
-                <!-- fallback: TMDbHelper sometimes stops adding the OMDb ratings until Kodi restarts;
-                     show the TMDb rating it still passes on instead of an empty spot -->
-                <control type="group">
-                    <width>110</width>
-                    <height>34</height>
-                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.ImdbNumber)) + String.IsEqual(Container(99950).ListItem.IMDBNumber,Window(Home).Property(TopCard.ImdbNumber)) + String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating)) + !String.IsEmpty(Container(99950).ListItem.Rating) + !String.IsEqual(Container(99950).ListItem.Rating,0.0)] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.IMDBNumber) + String.IsEqual(Container(99950).ListItem.IMDBNumber,ListItem.IMDBNumber) + String.IsEmpty(Container(99950).ListItem.Property(IMDb_Rating)) + !String.IsEmpty(Container(99950).ListItem.Rating) + !String.IsEqual(Container(99950).ListItem.Rating,0.0)]]</visible>
-                    <control type="image">
-                        <top>4</top>
-                        <width>60</width>
-                        <height>26</height>
-                        <texture>topmenu/hc_tmdb.png</texture>
-                    </control>
-                    <control type="label">
-                        <left>68</left>
-                        <width>42</width>
-                        <height>34</height>
-                        <font>Bold22</font>
-                        <textcolor>FFFFFFFF</textcolor>
-                        <aligny>center</aligny>
-                        <label>$INFO[Container(99950).ListItem.Rating]</label>
-                    </control>
-                </control>
-                <control type="button">
-                    <top>3</top>
-                    <width min="30">auto</width>
-                    <height>28</height>
-                    <textoffsetx>10</textoffsetx>
-                    <font>Bold20</font>
-                    <align>left</align>
-                    <aligny>center</aligny>
-                    <textcolor>FFFFFFFF</textcolor>
-                    <focusedcolor>FFFFFFFF</focusedcolor>
-                    <texturefocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturefocus>
-                    <texturenofocus border="14" colordiffuse="$VAR[TopCardShownMPAAColor]">topmenu/pill28.png</texturenofocus>
-                    <label>$VAR[TopCardShownMPAA]</label>
-                    <enable>false</enable>
-                    <disabledcolor>FFFFFFFF</disabledcolor>
-                    <visible>[[ControlGroup(9400).HasFocus() + !String.IsEmpty(Window(Home).Property(TopCard.Mpaa))] | [!ControlGroup(9400).HasFocus() + !String.IsEmpty(ListItem.Mpaa)]]</visible>
-                </control>
-                <control type="label">
-                    <width>auto</width>
-                    <height>34</height>
-                    <font>Reg23</font>
-                    <textcolor>B3FFFFFF</textcolor>
-                    <aligny>center</aligny>
-                    <label>$VAR[TopCardShownLength]</label>
-                </control>
-                <control type="button">
-                    <top>5</top>
-                    <width>42</width>
-                    <height>25</height>
-                    <font>Bold16</font>
-                    <align>center</align>
-                    <aligny>center</aligny>
-                    <textoffsetx>0</textoffsetx>
-                    <label>HD</label>
-                    <enable>false</enable>
-                    <disabledcolor>B3FFFFFF</disabledcolor>
-                    <texturenofocus>topmenu/hc_box.png</texturenofocus>
-                    <texturefocus>topmenu/hc_box.png</texturefocus>
-                    <visible>[[ControlGroup(9400).HasFocus() + [String.IsEqual(Window(Home).Property(TopCard.Res),720) | String.IsEqual(Window(Home).Property(TopCard.Res),1080)]] | [!ControlGroup(9400).HasFocus() + [String.IsEqual(ListItem.VideoResolution,720) | String.IsEqual(ListItem.VideoResolution,1080)]]]</visible>
-                </control>
-            </control>
-            <control type="label">
-                <left>20</left>
-                <top>402</top>
-                <width>440</width>
-                <height>34</height>
-                <font>Reg23</font>
-                <textcolor>FFFFFFFF</textcolor>
-                <aligny>center</aligny>
-                <label>$VAR[TopCardShownGenre]</label>
-            </control>
-        </control>
-    </include>
-    <!-- ===== end generated hover card ===== -->
+    <!-- ===== end generated cards block ===== -->
 </includes>

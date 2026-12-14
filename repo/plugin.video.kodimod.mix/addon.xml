@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.kodimod.mix" name="Kodi Mod Mix" version="1.0.0" provider-name="Stephane11">
+	<requires>
+		<import addon="xbmc.python" version="3.0.0" />
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="default.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="en_GB">Mixed lists for BINGIE MOD Custom</summary>
+		<description lang="en_GB">Builds one list from several add-on lists, taking a title from each in turn (used by the skin's Home banner: the UK Top 10 films and series from Fen Light+, alternating).</description>
+		<platform>all</platform>
+		<license>GPL-2.0-or-later</license>
+	</extension>
+</addon>

@@ -771,7 +771,6 @@
         <include content="Dim_Overlay">
             <param name="visibility" value="$EXP[IsMainMenuOpened] + !$EXP[IsTopMenuLayout]" />
         </include>
-		<include condition="$EXP[IsTopMenuLayout]">TopMenuHoverCard</include>
 		<include content="BingieTopMenuBar" condition="$EXP[IsTopMenuLayout]" />
 		<control type="group">
 			<visible>!$EXP[IsTopMenuLayout]</visible>

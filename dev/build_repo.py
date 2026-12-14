@@ -3,7 +3,7 @@
     python dev/build_repo.py            build zips into dist/ and refresh docs/ (addons.xml, .md5, index page)
     python dev/build_repo.py --publish  same, then upload the zips to GitHub Releases (needs the gh CLI)
 
-Layout (repository add-on: repo/repository.kodimod/addon.xml):
+Layout (repository add-on: repo/repository.kodimod/addon.xml; other add-ons in repo/ are published too, e.g. plugin.video.kodimod.mix):
     docs/addons.xml(.md5)    read by Kodi from raw.githubusercontent.com (branch main)
     docs/index.html + repository zip   GitHub Pages page for Kodi's File manager "Add source"
     Releases: tag = add-on id, asset = <id>-<version>.zip   (Kodi's datadir: .../releases/download/<id>/<id>-<ver>.zip)
@@ -15,6 +15,8 @@ import hashlib, os, re, shutil, subprocess, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST, DOCS = os.path.join(ROOT, 'dist'), os.path.join(ROOT, 'docs')
 REPO_ADDON = os.path.join(ROOT, 'repo', 'repository.kodimod')
+EXTRA_ADDONS = sorted(os.path.join(ROOT, 'repo', d) for d in os.listdir(os.path.join(ROOT, 'repo'))
+                      if d != 'repository.kodimod' and os.path.isfile(os.path.join(ROOT, 'repo', d, 'addon.xml')))
 GH_REPO = 'Stephane11/kodi-mod'
 SKIN_SKIP_DIRS = {'.git', 'dev', 'docs', 'repo', 'dist', 'captures', '__pycache__'}
 SKIN_SKIP_FILES = {'.gitignore', 'README.md'}
@@ -46,7 +48,8 @@ def make_zip(folder, aid, ver, skip_dirs=(), skip_files=()):
 def main():
     publish = '--publish' in sys.argv
     built = []
-    for folder, sd, sf in ((ROOT, SKIN_SKIP_DIRS, SKIN_SKIP_FILES), (REPO_ADDON, (), ())):
+    for folder, sd, sf in [(ROOT, SKIN_SKIP_DIRS, SKIN_SKIP_FILES), (REPO_ADDON, (), ())] + \
+            [(f, ('__pycache__',), ()) for f in EXTRA_ADDONS]:
         aid, ver, body = addon_info(folder)
         built.append((aid, ver, body, make_zip(folder, aid, ver, sd, sf)))
     os.makedirs(DOCS, exist_ok=True)

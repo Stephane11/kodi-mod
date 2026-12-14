@@ -913,8 +913,8 @@
     </include>
     <include name="TopMenuRowTitleFont">
         <font>Bold26</font>
-        <!-- lift the row title clear of the focused tile's white border (descenders touched it) -->
-        <animation effect="slide" end="0,-10" time="0" condition="true">Conditional</animation>
+        <!-- line the title up with the tiles (60 px from the left) and lift it clear of the focused tile's white border -->
+        <animation effect="slide" end="-75,-10" time="0" condition="true">Conditional</animation>
     </include>
     <include name="ClassicRowTitleFont">
         <font>Bold31</font>
