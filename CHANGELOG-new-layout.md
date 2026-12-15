@@ -61,13 +61,49 @@ From photos of the Netflix TV app (`captures/new layout/`) and the approved mock
 - Row titles line up with the tiles (60 px from the left), on Home and on the hub pages.
 - Generators: `dev/gen_topmenu_cards.py` rewritten for the new rows (the card part is gone), images from `dev/make_topmenu_media11.py`.
 
+## 0g. Version 3.0.0: major update (title page, top bar, search)
+
+From the same Netflix TV photos (`captures/new layout/`) and the approved mock-ups (`captures/mockups/nf_E` to `nf_I`).
+
+**Title page** (replaces the info page in the top-menu layout; `xml/IncludesTitlePage.xml`)
+- Still background picture, logo, info line, the next episode to watch (for shows: "S3: E1 • title • 44m"), plot.
+- Buttons, with their name shown above the focused one:
+  - **Play**: films start; shows start the **next unwatched episode** (found from Fen Light+'s play counts; with none found, it opens the Episodes tab).
+  - **Watched tick**: mark as watched or unwatched.
+  - **Trailer**, when the title has one.
+  - **Menu**: Fen Light+'s Trakt Manager, Extras and Options for the title.
+- Tabs (Down from the buttons):
+  - **Episodes** (shows): seasons across the top, episode stills with watched ticks, title, running time and plot of the focused one. Opens on the next unwatched episode's season and episode.
+  - **Details**: logo, info line, plot, genres, network or studio, director, awards, age rating explained ("Suitable for ages 15 and up"), and **cast photos** with their roles. OK on an actor opens their page.
+  - **More like this**: recommendations as Netflix-style rows. OK opens that title's page.
+  - **Previews & Extras**: trailers and clips from TMDb.
+
+**Top bar and profile drop-down**
+- Netflix layout: profile picture with a small arrow on the left, search and the menu items centred, the bell on the right, no grey bar.
+- OK on the picture opens a **profile drop-down**: your profile ("Switch profiles" opens Who's watching), your other profiles (one press switches), Settings and Exit (Kodi's power menu). The settings and power icons left the bar; "Manage profiles" is reached from Kodi's settings.
+
+**Search** (`xml/Custom_1172_NFSearch.xml`, top-menu layout; the classic layout keeps its old search)
+- Left: search field (OK opens Kodi's keyboard, also for voice input), Space and Delete, an a–z / 0–9 keyboard, and the **People** found (OK opens their actor page).
+- Right: one grid of **films and TV shows from Fen Light+**, merged by Kodi Mod Mix. Before typing: "Top searches" (the UK Top 10). Results follow about a second after you stop typing. OK opens the title page; Back from a title or an actor page keeps the search.
+
+**Fixes**
+- **Banner rotation** never worked in 2.3.0: Kodi does not accept a named expression in a list's auto-scroll, so it is now written out in full.
+- Rows inside the title page showed the wrong title's details (Kodi reads some values from the page's own title, not the drawn tile); fixed for More like this and the hidden-title rule.
+- TV show info lines show seasons before episodes.
+
+**Kodi Mod Mix 1.0.1**: keeps each title's TMDb id (Fen Light+'s id was replaced by the IMDb one, so the title page could not find the next episode).
+
+Graphics: `dev/make_topmenu_media12.py` (title page) and `dev/make_topmenu_media13.py` (drop-down and search keys). Helper actions in `scripts/topmenu_helper.py`: `nextup`, `opentitle`, `menu`, `searchupdate`, `searchedit`.
+
+Known limit: Back from an actor page opened from the title page returns to Home.
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)
 - Horizontal bar with your existing menu items (Home, New & Popular, TV shows, Movies, Categories, My List).
 - The current page sits in a grey pill; the focused item turns white with dark text. Pills fit each word; the text is smaller (22) and the current page is bold.
 - Dark blue-grey gradient background taken from the design.
-- Right-hand icons:
+- Right-hand icons (changed in 3.0.0, see 0g):
   - **Search** (magnifier): runs your Search menu entry (Fen Light+ search).
   - **Bell**: opens the Kodi Log Viewer add-on if it is installed, otherwise Kodi's Event log.
   - **Settings** (gear): opens Kodi's Settings.
@@ -168,11 +204,11 @@ _Replaced by the Netflix-style rows (section 0f). Kept here as a record._
 ## Still to do
 
 - Netflix layout, next steps:
-  1. **Title page** (replaces the info page): still background, logo, info line, plot, Play / watched / Menu, and tabs: Episodes, Details, More like this, Previews & Extras.
+  1. ~~Title page~~ and ~~profile drop-down / top bar~~: done in 3.0.0.
   2. **Player controls** (no Skip Intro: nothing supplies intro times).
-  3. **Profile drop-down** and top-bar polish.
+- Test on the TV box: Trailer button, Previews & Extras videos, the watched button.
 - Maybe: the new rows on a Categories genre page (that page is the original Bingie grid).
-- Not tested yet: the power button's menu, and choosing an entry in the notifications list.
+- Not tested yet: choosing an entry in the notifications list.
 - Watch: TMDbHelper 6.22.9's ratings sometimes stop until Kodi restarts.
 - Next screens: Home bottom, Films (with the genre filter), New & Popular.
 - Copy the skin to the TV box.

@@ -19,6 +19,7 @@
         <param name="visibility" default="true" />
         <param name="solidbg" default="true" />
         <param name="downfocus" default="77777" />
+        <param name="menuitems" default="$EXP[IsBingieViewsActive]" />
         <definition>
         <control type="group" id="9100">
             <visible>![Window.IsActive(virtualkeyboard) + !Window.IsActive(1109)]</visible>
@@ -39,13 +40,6 @@
                 <height>112</height>
                 <texture colordiffuse="FF141414">colors/color_white.png</texture>
             </control>
-            <!-- bar background: dark blue-grey gradient (colours sampled from the design) -->
-            <control type="image">
-                <visible>$PARAM[solidbg]</visible>
-                <width>1920</width>
-                <height>76</height>
-                <texture>topmenu/topbar_bg.png</texture>
-            </control>
             <control type="image">
                 <visible>!$PARAM[solidbg]</visible>
                 <width>1920</width>
@@ -64,120 +58,109 @@
                 <onfocus>SetFocus($VAR[TopMenuNavFocusId])</onfocus>
                 <itemlayout width="1" height="1" />
                 <focusedlayout width="1" height="1" />
-                <include condition="$EXP[IsBingieViewsActive]">MainMenuContent</include>
+                <include condition="$PARAM[menuitems]">MainMenuContent</include>
             </control>
 
-            <!-- Nav: one auto-width pill button per main-menu item (generated: TopMenuNavButtons) -->
+            <!-- Netflix TV layout: profile avatar + arrow on the left (opens the profile menu), search and the
+                 main-menu pills centred, bell on the right. Kodi settings and power live in the profile menu. -->
+            <control type="group">
+                <left>64</left>
+                <top>14</top>
+                <width>100</width>
+                <height>56</height>
+                <control type="button" id="9106">
+                    <width>100</width>
+                    <height>56</height>
+                    <label />
+                    <texturefocus />
+                    <texturenofocus />
+                    <onup>noop</onup>
+                    <onleft>noop</onleft>
+                    <onright>9102</onright>
+                    <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                    <ondown>$PARAM[downfocus]</ondown>
+                    <onback>$PARAM[downfocus]</onback>
+                    <onclick>SetProperty(TopProfileMenu,1,Home)</onclick>
+                    <onclick>SetFocus(9131,0,absolute)</onclick>
+                </control>
+                <!-- focused: white frame round the avatar -->
+                <control type="image">
+                    <width>56</width>
+                    <height>56</height>
+                    <texture border="16">topmenu/nf_pd_row.png</texture>
+                    <visible>Control.HasFocus(9106)</visible>
+                </control>
+                <control type="image">
+                    <left>4</left>
+                    <top>4</top>
+                    <width>48</width>
+                    <height>48</height>
+                    <texture background="true" diffuse="topmenu/nf_pd_avmask.png" fallback="topmenu/avatars/1.png">$VAR[TopMenuProfileAvatar]</texture>
+                    <aspectratio scalediffuse="false">scale</aspectratio>
+                </control>
+                <control type="image">
+                    <left>68</left>
+                    <top>23</top>
+                    <width>18</width>
+                    <height>10</height>
+                    <texture colordiffuse="E5FFFFFF">topmenu/nf_pd_caret.png</texture>
+                </control>
+            </control>
+
+            <!-- Nav: search, then one auto-width pill button per main-menu item (generated: TopMenuNavButtons) -->
             <control type="grouplist" id="9105">
-                <left>40</left>
+                <left>200</left>
                 <top>17</top>
-                <width>1380</width>
+                <width>1520</width>
                 <height>50</height>
                 <orientation>horizontal</orientation>
+                <align>center</align>
                 <itemgap>9</itemgap>
                 <scrolltime tween="cubic" easing="out">200</scrolltime>
                 <onup>noop</onup>
-                <onleft>noop</onleft>
-                <onright>9102</onright>
+                <onleft>9106</onleft>
+                <onright>9103</onright>
                 <ondown>$PARAM[downfocus]</ondown>
                 <onback>$PARAM[downfocus]</onback>
+                <control type="button" id="9102">
+                    <width>50</width>
+                    <height>50</height>
+                    <label />
+                    <texturefocus>topmenu/nf_search_fo.png</texturefocus>
+                    <texturenofocus>topmenu/nf_search.png</texturenofocus>
+                    <onup>noop</onup>
+                    <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
+                    <ondown>$PARAM[downfocus]</ondown>
+                    <onback>$PARAM[downfocus]</onback>
+                    <onclick condition="$EXP[IsPlayingUnrecognizedContent]">PlayerControl(Stop)</onclick>
+                    <onclick condition="!Window.IsActive(1172)">ClearProperty(NFSearch.Term,home)</onclick>
+                    <onclick condition="!Window.IsActive(1172)">ClearProperty(NFSearch.Query,home)</onclick>
+                    <onclick condition="!Window.IsActive(1172)">ClearProperty(NFSearch.Path,home)</onclick>
+                    <onclick condition="!Window.IsActive(1172)">ClearProperty(NFSearch.PeoplePath,home)</onclick>
+                    <onclick condition="!Window.IsActive(1172)">ActivateWindow(1172)</onclick>
+                    <onclick condition="Window.IsActive(1172)">SetFocus(9410)</onclick>
+                </control>
                 <include content="TopMenuNavButtons">
                     <param name="downfocus" value="$PARAM[downfocus]" />
                 </include>
             </control>
 
-            <!-- Right side: search + notifications + settings + profile + power -->
-            <control type="grouplist" id="9101">
-                <right>40</right>
+            <!-- bell: upcoming releases (scripts/notifications.py) -->
+            <control type="group">
+                <left>1800</left>
                 <top>14</top>
-                <width>460</width>
+                <width>56</width>
                 <height>56</height>
-                <orientation>horizontal</orientation>
-                <align>right</align>
-                <itemgap>14</itemgap>
-                <usecontrolcoords>true</usecontrolcoords>
-                <onup>noop</onup>
-                <onleft>9105</onleft>
-                <onright>noop</onright>
-                <ondown>$PARAM[downfocus]</ondown>
-                <onback>$PARAM[downfocus]</onback>
-                <include content="TopMenuIconButton">
-                    <param name="id" value="9102" />
-                    <param name="icon" value="topmenu/search.png" />
-                    <param name="iconsize" value="30" />
-                    <param name="iconpos" value="13" />
-                    <param name="downfocus" value="$PARAM[downfocus]" />
-                    <param name="onleft" value="9105" />
-                    <param name="onright" value="9103" />
-                    <param name="onclick" value="$VAR[TopMenuSearchAction]" />
-                </include>
                 <include content="TopMenuIconButton">
                     <param name="id" value="9103" />
                     <param name="icon" value="topmenu/bell.png" />
                     <param name="iconsize" value="32" />
                     <param name="iconpos" value="12" />
                     <param name="downfocus" value="$PARAM[downfocus]" />
-                    <param name="onleft" value="9102" />
-                    <param name="onright" value="9104" />
+                    <param name="onleft" value="9105" />
+                    <param name="onright" value="noop" />
                     <param name="onclick" value="RunScript(special://skin/scripts/notifications.py,show)" />
                     <param name="badge" value="true" />
-                </include>
-                <include content="TopMenuIconButton">
-                    <param name="id" value="9104" />
-                    <param name="icon" value="topmenu/settings.png" />
-                    <param name="iconsize" value="32" />
-                    <param name="iconpos" value="12" />
-                    <param name="downfocus" value="$PARAM[downfocus]" />
-                    <param name="onleft" value="9103" />
-                    <param name="onright" value="9106" />
-                    <param name="onclick" value="ActivateWindow(Settings)" />
-                </include>
-                <!-- profile avatar: opens the profile menu below -->
-                <control type="group">
-                    <width>56</width>
-                    <height>56</height>
-                    <control type="button" id="9106">
-                        <width>56</width>
-                        <height>56</height>
-                        <label />
-                        <texturefocus />
-                        <texturenofocus />
-                        <onup>noop</onup>
-                        <onright>9107</onright>
-                        <onleft>9104</onleft>
-                        <ondown>ClearProperty(ShowViewSubMenu,Home)</ondown>
-                        <ondown>$PARAM[downfocus]</ondown>
-                        <onback>$PARAM[downfocus]</onback>
-                        <onclick>SetProperty(TopProfileMenu,1,Home)</onclick>
-                        <onclick>SetFocus(9131)</onclick>
-                    </control>
-                    <control type="image">
-                        <left>8</left>
-                        <top>8</top>
-                        <width>40</width>
-                        <height>40</height>
-                        <texture background="true" diffuse="topmenu/avatar_mask.png" fallback="topmenu/avatars/1.png">$VAR[TopMenuProfileAvatar]</texture>
-                        <aspectratio scalediffuse="false">scale</aspectratio>
-                    </control>
-                    <control type="image">
-                        <left>4</left>
-                        <top>4</top>
-                        <width>48</width>
-                        <height>48</height>
-                        <texture border="10">topmenu/avatar_ring.png</texture>
-                        <visible>Control.HasFocus(9106)</visible>
-                    </control>
-                </control>
-                <!-- power: Kodi's power menu (Exit / Reboot / Power off ...) -->
-                <include content="TopMenuIconButton">
-                    <param name="id" value="9107" />
-                    <param name="icon" value="topmenu/power.png" />
-                    <param name="iconsize" value="30" />
-                    <param name="iconpos" value="13" />
-                    <param name="downfocus" value="$PARAM[downfocus]" />
-                    <param name="onleft" value="9106" />
-                    <param name="onright" value="noop" />
-                    <param name="onclick" value="ActivateWindow(shutdownmenu)" />
                 </include>
             </control>
             <include>TopMenuProfileMenu</include>
@@ -203,52 +186,58 @@
         <value condition="Integer.IsEqual(ListItem.CurrentItem,8)">topmenu/avatars/8.png</value>
         <value>topmenu/avatars/1.png</value>
     </variable>
+    <!-- Netflix-style drop-down over the avatar: this profile (Switch profiles = Who's watching screen),
+         the other profiles (one press loads it), Kodi settings, Exit (Kodi's power menu). -->
     <include name="TopMenuProfileMenu">
         <control type="group" id="9130">
             <visible>Control.HasFocus(9131) | String.IsEqual(Window(Home).Property(TopProfileMenu),1)</visible>
-            <right>40</right>
-            <top>78</top>
-            <width>360</width>
-            <height>700</height>
+            <left>64</left>
+            <top>26</top>
+            <width>520</width>
+            <height>1000</height>
             <animation effect="fade" start="0" end="100" time="150">Visible</animation>
             <animation effect="fade" start="100" end="0" time="100">Hidden</animation>
             <control type="image">
-                <right>18</right>
-                <top>-10</top>
-                <width>20</width>
-                <height>12</height>
-                <texture colordiffuse="F2101010">topmenu/caret.png</texture>
+                <left>-64</left>
+                <top>-26</top>
+                <width>1920</width>
+                <height>1080</height>
+                <texture colordiffuse="66000000">colors/color_white.png</texture>
             </control>
             <control type="list" id="9131">
-                <width>360</width>
-                <height>700</height>
+                <width>520</width>
+                <height>1000</height>
                 <orientation>vertical</orientation>
                 <onup>noop</onup>
                 <onleft>noop</onleft>
                 <onright>noop</onright>
+                <ondown>noop</ondown>
                 <onback>ClearProperty(TopProfileMenu,Home)</onback>
                 <onback>SetFocus(9106)</onback>
                 <onunfocus>ClearProperty(TopProfileMenu,Home)</onunfocus>
-                <itemlayout width="360" height="64">
-                    <control type="image">
-                        <texture colordiffuse="F2101010">colors/color_white.png</texture>
-                    </control>
-                    <include>TopMenuProfileMenuItem</include>
+                <itemlayout width="520" height="92">
+                    <include content="TopMenuProfileMenuItem">
+                        <param name="focused" value="false" />
+                        <param name="text" value="FFECEEF2" />
+                        <param name="sub" value="FFBEC3CD" />
+                    </include>
                 </itemlayout>
-                <focusedlayout width="360" height="64">
-                    <control type="image">
-                        <texture colordiffuse="F2101010">colors/color_white.png</texture>
-                    </control>
-                    <control type="image">
-                        <left>4</left>
-                        <top>2</top>
-                        <width>352</width>
-                        <height>60</height>
-                        <texture colordiffuse="33FFFFFF" border="8">topmenu/round8.png</texture>
-                    </control>
-                    <include>TopMenuProfileMenuItem</include>
+                <focusedlayout width="520" height="92">
+                    <include content="TopMenuProfileMenuItem">
+                        <param name="focused" value="Control.HasFocus(9131)" />
+                        <param name="text" value="$VAR[TopMenuProfileMenuText]" />
+                        <param name="sub" value="$VAR[TopMenuProfileMenuSub]" />
+                    </include>
                 </focusedlayout>
                 <content>
+                    <item>
+                        <label>$INFO[System.ProfileName]</label>
+                        <label2>$LOCALIZE[320265]</label2>
+                        <icon>$INFO[Window(Home).Property(TopMenu.ProfileAvatar)]</icon>
+                        <property name="kind">current</property>
+                        <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
+                        <onclick>System.LogOff</onclick>
+                    </item>
                     <item>
                         <label>$INFO[Window(Home).Property(TopMenu.Profile.1.Name)]</label>
                         <icon>$INFO[Window(Home).Property(TopMenu.Profile.1.Avatar)]</icon>
@@ -314,51 +303,115 @@
                         <visible>!String.IsEmpty(Window(Home).Property(TopMenu.Profile.8.Name)) + !String.IsEqual(Window(Home).Property(TopMenu.Profile.8.Name),System.ProfileName)</visible>
                     </item>
                     <item>
-                        <label>$LOCALIZE[320261]</label>
-                        <icon>topmenu/edit.png</icon>
+                        <label>$LOCALIZE[5]</label>
+                        <icon>topmenu/settings.png</icon>
                         <property name="kind">action</property>
                         <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
-                        <onclick>ActivateWindow(profiles)</onclick>
+                        <onclick>ActivateWindow(Settings)</onclick>
                     </item>
                     <item>
-                        <label>$LOCALIZE[320262]</label>
-                        <icon>topmenu/switch.png</icon>
+                        <label>$LOCALIZE[13012]</label>
+                        <icon>topmenu/power.png</icon>
                         <property name="kind">action</property>
                         <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
-                        <onclick>System.LogOff</onclick>
+                        <onclick>ActivateWindow(shutdownmenu)</onclick>
                     </item>
                 </content>
             </control>
         </control>
     </include>
     <include name="TopMenuProfileMenuItem">
+        <param name="focused" />
+        <param name="text" />
+        <param name="sub" />
+        <definition>
+        <!-- panel: rounded top on the first row, rounded bottom on the last -->
         <control type="image">
-            <left>18</left>
-            <top>12</top>
-            <width>40</width>
-            <height>40</height>
-            <texture background="true" diffuse="topmenu/avatar_mask.png">$INFO[ListItem.Icon]</texture>
-            <aspectratio scalediffuse="false">scale</aspectratio>
-            <visible>String.IsEqual(ListItem.Property(kind),profile)</visible>
+            <width>520</width>
+            <height>92</height>
+            <texture colordiffuse="F2464C5C">topmenu/nf_pd_top.png</texture>
+            <visible>Integer.IsEqual(ListItem.CurrentItem,1)</visible>
         </control>
         <control type="image">
-            <left>26</left>
-            <top>20</top>
-            <width>24</width>
-            <height>24</height>
-            <texture>$INFO[ListItem.Icon]</texture>
-            <visible>!String.IsEqual(ListItem.Property(kind),profile)</visible>
+            <width>520</width>
+            <height>92</height>
+            <texture colordiffuse="F2464C5C">topmenu/nf_pd_bottom.png</texture>
+            <visible>!Integer.IsEqual(ListItem.CurrentItem,1) + Integer.IsEqual(ListItem.CurrentItem,Container(9131).NumItems)</visible>
+        </control>
+        <control type="image">
+            <width>520</width>
+            <height>92</height>
+            <texture colordiffuse="F2464C5C">colors/color_white.png</texture>
+            <visible>!Integer.IsEqual(ListItem.CurrentItem,1) + !Integer.IsEqual(ListItem.CurrentItem,Container(9131).NumItems)</visible>
+        </control>
+        <control type="image">
+            <left>12</left>
+            <top>8</top>
+            <width>496</width>
+            <height>76</height>
+            <texture border="16" colordiffuse="FFE4EAF4">topmenu/nf_pd_row.png</texture>
+            <visible>$PARAM[focused]</visible>
+        </control>
+        <control type="image">
+            <left>34</left>
+            <top>16</top>
+            <width>60</width>
+            <height>60</height>
+            <texture background="true" diffuse="topmenu/nf_pd_avmask.png" fallback="topmenu/avatars/1.png">$INFO[ListItem.Icon]</texture>
+            <aspectratio scalediffuse="false">scale</aspectratio>
+            <visible>!String.IsEqual(ListItem.Property(kind),action)</visible>
+        </control>
+        <control type="image">
+            <left>45</left>
+            <top>27</top>
+            <width>38</width>
+            <height>38</height>
+            <aspectratio>keep</aspectratio>
+            <texture colordiffuse="$PARAM[text]">$INFO[ListItem.Icon]</texture>
+            <visible>String.IsEqual(ListItem.Property(kind),action)</visible>
         </control>
         <control type="label">
-            <left>74</left>
-            <width>270</width>
-            <height>64</height>
-            <font>Reg22</font>
-            <textcolor>FFFFFFFF</textcolor>
+            <left>120</left>
+            <top>12</top>
+            <width>370</width>
+            <height>36</height>
+            <font>Bold26</font>
+            <textcolor>$PARAM[text]</textcolor>
             <aligny>center</aligny>
             <label>$INFO[ListItem.Label]</label>
+            <visible>String.IsEqual(ListItem.Property(kind),current)</visible>
         </control>
+        <control type="label">
+            <left>120</left>
+            <top>46</top>
+            <width>370</width>
+            <height>30</height>
+            <font>Reg22</font>
+            <textcolor>$PARAM[sub]</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Label2]</label>
+            <visible>String.IsEqual(ListItem.Property(kind),current)</visible>
+        </control>
+        <control type="label">
+            <left>120</left>
+            <width>370</width>
+            <height>92</height>
+            <font>Reg26</font>
+            <textcolor>$PARAM[text]</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[ListItem.Label]</label>
+            <visible>!String.IsEqual(ListItem.Property(kind),current)</visible>
+        </control>
+        </definition>
     </include>
+    <variable name="TopMenuProfileMenuText">
+        <value condition="Control.HasFocus(9131)">FF14161C</value>
+        <value>FFECEEF2</value>
+    </variable>
+    <variable name="TopMenuProfileMenuSub">
+        <value condition="Control.HasFocus(9131)">FF464B58</value>
+        <value>FFBEC3CD</value>
+    </variable>
 
     <!-- one round icon button for the top bar -->
     <include name="TopMenuIconButton">
@@ -844,8 +897,8 @@
         <value condition="String.IsEqual(Container(1508).ListItem.DBType,tvshow) | String.IsEqual(Container(1508).ListItem.DBType,season) | String.IsEqual(Container(1508).ListItem.DBType,episode)">$LOCALIZE[320251]</value>
     </variable>
     <variable name="TopHeroLength">
-        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Property(TotalEpisodes))">$INFO[Container(1508).ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
         <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Property(TotalSeasons))">$INFO[Container(1508).ListItem.Property(TotalSeasons)] $LOCALIZE[320254]</value>
+        <value condition="!String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Property(TotalEpisodes))">$INFO[Container(1508).ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
         <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Duration) + String.IsEqual(Container(1508).ListItem.Duration(h),0)">$INFO[Container(1508).ListItem.Duration(mm)]m</value>
         <value condition="String.IsEqual(Container(1508).ListItem.DBType,movie) + !String.IsEmpty(Container(1508).ListItem.Duration)">$INFO[Container(1508).ListItem.Duration(h)]h $INFO[Container(1508).ListItem.Duration(mm)]m</value>
     </variable>
@@ -1494,7 +1547,7 @@
         <movement>0</movement>
         <itemlayout width="308" height="720" condition="Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[widgetid]).CurrentItem)</visible>
             <control type="group">
                 <left>60</left>
                 <top>50</top>
@@ -1710,8 +1763,10 @@
                     <visible>Control.HasFocus($PARAM[widgetid])</visible>
                 </control>
             </control>
-            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15) -->
+            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15). Button labels in a list are read from the window's
+                 current item, not the tile's: right on Home (same item), wrong on the title page, which draws its own -->
             <control type="grouplist">
+                <visible>!Window.IsActive(movieinformation)</visible>
                 <left>60</left>
                 <top>552</top>
                 <width>920</width>
@@ -1769,7 +1824,7 @@
         </focusedlayout>
         <itemlayout width="308" height="720" condition="!Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[widgetid]).CurrentItem)</visible>
             <control type="group">
                 <left>60</left>
                 <top>14</top>
@@ -1835,7 +1890,7 @@
         </itemlayout>
         <focusedlayout width="308" height="720" condition="!Control.HasFocus($PARAM[widgetid])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[widgetid]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[widgetid]).CurrentItem)</visible>
             <control type="group">
                 <left>60</left>
                 <top>14</top>
@@ -1943,7 +1998,7 @@
                 <include>TopCardOpenOnClick</include>
         <itemlayout width="428" height="720" condition="Control.HasFocus($PARAM[id])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[id]).CurrentItem)</visible>
             <control type="image">
                 <left>30</left>
                 <top>232</top>
@@ -2175,8 +2230,10 @@
                     <visible>Control.HasFocus($PARAM[id])</visible>
                 </control>
             </control>
-            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15) -->
+            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15). Button labels in a list are read from the window's
+                 current item, not the tile's: right on Home (same item), wrong on the title page, which draws its own -->
             <control type="grouplist">
+                <visible>!Window.IsActive(movieinformation)</visible>
                 <left>210</left>
                 <top>552</top>
                 <width>920</width>
@@ -2229,7 +2286,7 @@
         </focusedlayout>
         <itemlayout width="372" height="720" condition="!Control.HasFocus($PARAM[id])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[id]).CurrentItem)</visible>
             <control type="image">
                 <left>50</left>
                 <top>14</top>
@@ -2303,7 +2360,7 @@
         </itemlayout>
         <focusedlayout width="372" height="720" condition="!Control.HasFocus($PARAM[id])">
             <control type="group">
-            <visible>!Integer.IsGreater(Container($PARAM[id]).CurrentItem,ListItem.CurrentItem)</visible>
+            <visible>!Integer.IsLess(ListItem.CurrentItem,Container($PARAM[id]).CurrentItem)</visible>
             <control type="image">
                 <left>50</left>
                 <top>14</top>
@@ -2481,5 +2538,62 @@
     <include name="TopCardOpenOnClick">
         <onclick condition="$EXP[TopCardCanOpen]">Action(info)</onclick>
     </include>
+    <!-- title page, More like this (list 9340): the same info line, read from the list -->
+    <variable name="TPMoreType">
+        <value condition="String.IsEqual(Container(9340).ListItem.DBType,movie)">$LOCALIZE[320252]</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.DBType,tvshow) | String.IsEqual(Container(9340).ListItem.DBType,season) | String.IsEqual(Container(9340).ListItem.DBType,episode)">$LOCALIZE[320251]</value>
+    </variable>
+    <variable name="TPMoreMPAA">
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-MA) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-MA) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-MA)]">TV-MA</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-14) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-14) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-14)]">TV-14</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-PG) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-PG) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-PG)]">TV-PG</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-Y7) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-Y7) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-Y7)]">TV-Y7</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-Y) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-Y) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-Y)]">TV-Y</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-G) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-G) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-G)]">TV-G</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,NC-17) | String.EndsWith(Container(9340).ListItem.Mpaa,:NC-17) | String.EndsWith(Container(9340).ListItem.Mpaa, NC-17)]">NC-17</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,PG-13) | String.EndsWith(Container(9340).ListItem.Mpaa,:PG-13) | String.EndsWith(Container(9340).ListItem.Mpaa, PG-13)]">PG-13</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,R18) | String.EndsWith(Container(9340).ListItem.Mpaa,:R18) | String.EndsWith(Container(9340).ListItem.Mpaa, R18)]">R18</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,12A) | String.EndsWith(Container(9340).ListItem.Mpaa,:12A) | String.EndsWith(Container(9340).ListItem.Mpaa, 12A) | String.EndsWith(Container(9340).ListItem.Mpaa,-12A)]">12A</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,18) | String.EndsWith(Container(9340).ListItem.Mpaa,:18) | String.EndsWith(Container(9340).ListItem.Mpaa, 18) | String.EndsWith(Container(9340).ListItem.Mpaa,-18)]">18</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,16) | String.EndsWith(Container(9340).ListItem.Mpaa,:16) | String.EndsWith(Container(9340).ListItem.Mpaa, 16) | String.EndsWith(Container(9340).ListItem.Mpaa,-16)]">16</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,15) | String.EndsWith(Container(9340).ListItem.Mpaa,:15) | String.EndsWith(Container(9340).ListItem.Mpaa, 15) | String.EndsWith(Container(9340).ListItem.Mpaa,-15)]">15</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,12) | String.EndsWith(Container(9340).ListItem.Mpaa,:12) | String.EndsWith(Container(9340).ListItem.Mpaa, 12) | String.EndsWith(Container(9340).ListItem.Mpaa,-12)]">12</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,PG) | String.EndsWith(Container(9340).ListItem.Mpaa,:PG) | String.EndsWith(Container(9340).ListItem.Mpaa, PG)]">PG</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,R) | String.EndsWith(Container(9340).ListItem.Mpaa,:R) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated R)">R</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,G) | String.EndsWith(Container(9340).ListItem.Mpaa,:G) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated G)">G</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,U) | String.EndsWith(Container(9340).ListItem.Mpaa,:U) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated U)">U</value>
+        <value>$INFO[Container(9340).ListItem.Mpaa]</value>
+    </variable>
+    <variable name="TPMoreMPAAColor">
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-MA) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-MA) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-MA)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-14) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-14) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-14)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-PG) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-PG) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-PG)]">fffbc02d</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-Y7) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-Y7) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-Y7)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-Y) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-Y) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-Y)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,TV-G) | String.EndsWith(Container(9340).ListItem.Mpaa,:TV-G) | String.EndsWith(Container(9340).ListItem.Mpaa, TV-G)]">ff43a047</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,NC-17) | String.EndsWith(Container(9340).ListItem.Mpaa,:NC-17) | String.EndsWith(Container(9340).ListItem.Mpaa, NC-17)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,PG-13) | String.EndsWith(Container(9340).ListItem.Mpaa,:PG-13) | String.EndsWith(Container(9340).ListItem.Mpaa, PG-13)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,R18) | String.EndsWith(Container(9340).ListItem.Mpaa,:R18) | String.EndsWith(Container(9340).ListItem.Mpaa, R18)]">ffb71c1c</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,12A) | String.EndsWith(Container(9340).ListItem.Mpaa,:12A) | String.EndsWith(Container(9340).ListItem.Mpaa, 12A) | String.EndsWith(Container(9340).ListItem.Mpaa,-12A)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,18) | String.EndsWith(Container(9340).ListItem.Mpaa,:18) | String.EndsWith(Container(9340).ListItem.Mpaa, 18) | String.EndsWith(Container(9340).ListItem.Mpaa,-18)]">ffd32f2f</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,16) | String.EndsWith(Container(9340).ListItem.Mpaa,:16) | String.EndsWith(Container(9340).ListItem.Mpaa, 16) | String.EndsWith(Container(9340).ListItem.Mpaa,-16)]">ffe91e63</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,15) | String.EndsWith(Container(9340).ListItem.Mpaa,:15) | String.EndsWith(Container(9340).ListItem.Mpaa, 15) | String.EndsWith(Container(9340).ListItem.Mpaa,-15)]">ffe91e63</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,12) | String.EndsWith(Container(9340).ListItem.Mpaa,:12) | String.EndsWith(Container(9340).ListItem.Mpaa, 12) | String.EndsWith(Container(9340).ListItem.Mpaa,-12)]">fff57c00</value>
+        <value condition="[String.IsEqual(Container(9340).ListItem.Mpaa,PG) | String.EndsWith(Container(9340).ListItem.Mpaa,:PG) | String.EndsWith(Container(9340).ListItem.Mpaa, PG)]">fffbc02d</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,R) | String.EndsWith(Container(9340).ListItem.Mpaa,:R) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated R)">ffd32f2f</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,G) | String.EndsWith(Container(9340).ListItem.Mpaa,:G) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated G)">ff43a047</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.Mpaa,U) | String.EndsWith(Container(9340).ListItem.Mpaa,:U) | String.IsEqual(Container(9340).ListItem.Mpaa,Rated U)">ff43a047</value>
+        <value>ff6d6d6e</value>
+    </variable>
+    <variable name="TPMoreLength">
+        <value condition="String.IsEqual(Container(9340).ListItem.DBType,episode)">$INFO[Container(9340).ListItem.Season,S,]$INFO[Container(9340).ListItem.Episode,:E,]</value>
+        <value condition="!String.IsEqual(Container(9340).ListItem.DBType,movie) + !String.IsEmpty(Container(9340).ListItem.Property(TotalSeasons))">$INFO[Container(9340).ListItem.Property(TotalSeasons)] $LOCALIZE[320254]</value>
+        <value condition="!String.IsEqual(Container(9340).ListItem.DBType,movie) + !String.IsEmpty(Container(9340).ListItem.Property(TotalEpisodes))">$INFO[Container(9340).ListItem.Property(TotalEpisodes)] $LOCALIZE[320253]</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.DBType,movie) + !String.IsEmpty(Container(9340).ListItem.Duration) + String.IsEqual(Container(9340).ListItem.Duration(h),0)">$INFO[Container(9340).ListItem.Duration(mm)]m</value>
+        <value condition="String.IsEqual(Container(9340).ListItem.DBType,movie) + !String.IsEmpty(Container(9340).ListItem.Duration)">$INFO[Container(9340).ListItem.Duration(h)]h $INFO[Container(9340).ListItem.Duration(mm)]m</value>
+    </variable>
+    <variable name="TPMoreMpaaDot">
+        <value condition="!String.IsEmpty(Container(9340).ListItem.Mpaa)">[COLOR 80FFFFFF]  •[/COLOR]</value>
+    </variable>
     <!-- ===== end generated cards block ===== -->
 </includes>

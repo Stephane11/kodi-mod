@@ -217,8 +217,10 @@ def big(left, wid):
                     <visible>Control.HasFocus(%(WID)s)</visible>
                 </control>
             </control>
-            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15) -->
+            <!-- info line: Series • Drama • 2021 • 4 Seasons • (15). Button labels in a list are read from the window's
+                 current item, not the tile's: right on Home (same item), wrong on the title page, which draws its own -->
             <control type="grouplist">
+                <visible>!Window.IsActive(movieinformation)</visible>
                 <left>%(L)d</left>
                 <top>%(META_T)d</top>
                 <width>%(W)d</width>
@@ -320,7 +322,8 @@ def layouts(wid, ranked=False, hidden_button=True):
     """the four item layouts of a row; wid = the row's id ($PARAM[...])"""
     F = "Control.HasFocus(%s)" % wid
     # titles left of the focused one have scrolled off (Netflix): hide them, or their edge shows at the screen's left
-    gone = '            <visible>!Integer.IsGreater(Container(%s).CurrentItem,ListItem.CurrentItem)</visible>' % wid
+    # (the item's own value must come first: Kodi reads the second value from the window, not from the tile)
+    gone = '            <visible>!Integer.IsLess(ListItem.CurrentItem,Container(%s).CurrentItem)</visible>' % wid
     rb, rp, rs = (RANK_BIG, RANK_PO, RANK_SM) if ranked else (0, 0, 0)
     hb = '''            <include content="HiddenWidgetButton">
                 <param name="widget" value="TopMenu" />
@@ -471,6 +474,14 @@ a('''    <variable name="TopCardLength">
     <include name="TopCardOpenOnClick">
         <onclick condition="$EXP[TopCardCanOpen]">Action(info)</onclick>
     </include>''')
+# the title page's More like this row (IncludesTitlePage.xml) draws the focused title's info line itself
+import re
+cards = "\n".join(l for l in x if l is not None)
+a('    <!-- title page, More like this (list 9340): the same info line, read from the list -->')
+for n in ("TopCardType", "TopCardMPAA", "TopCardMPAAColor", "TopCardLength", "TopCardMpaaDot"):
+    i = cards.index('<variable name="%s">' % n); j = cards.index('</variable>', i) + len('</variable>')
+    v = re.sub(r'(?<![.\w])ListItem\.', 'Container(9340).ListItem.', cards[i:j]).replace('name="TopCard', 'name="TPMore')
+    a("    " + v)
 a('    <!-- ===== end generated cards block ===== -->')
 
 block = "\n".join(l for l in x if l is not None)

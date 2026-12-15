@@ -3987,3 +3987,7 @@ msgstr ""
 msgctxt "#320264"
 msgid "Who's watching?"
 msgstr ""
+
+msgctxt "#320265"
+msgid "Switch profiles"
+msgstr ""

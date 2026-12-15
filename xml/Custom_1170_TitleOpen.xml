@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Opens the title page of another title (More like this on a title page). Kodi closes the info page on
+     Info, so scripts/topmenu_helper.py opentitle closes it, opens this window with the same list, picks the
+     title and asks for its info here; it closes this window again when that page is left. -->
+<window type="dialog" id="1170">
+    <defaultcontrol always="true">100</defaultcontrol>
+    <controls>
+        <control type="image">
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="FF141414">topmenu/nf_white.png</texture>
+        </control>
+        <control type="list" id="100">
+            <left>-10</left>
+            <top>-10</top>
+            <width>1</width>
+            <height>1</height>
+            <itemlayout />
+            <focusedlayout />
+            <content>$INFO[Window(Home).Property(TP.Open.Path)]</content>
+        </control>
+    </controls>
+</window>

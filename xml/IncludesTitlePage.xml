@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Netflix-style title page (2.4.0). Replaces the info page for films and shows in the top-menu layout.
+     Main view: still picture, logo, info line, next episode, plot, Play / watched / Trailer / Menu.
+     Down: tabs Episodes (shows) / Details / More like this / Previews & Extras.
+     Data: Fen Light+ (seasons, episodes, recommendations, Menu), TMDbHelper (cast, videos),
+     scripts/topmenu_helper.py nextup (next unwatched episode). -->
+<includes>
+    <expression name="TitlePageOn">$EXP[IsTopMenuLayout] + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow)] + !String.IsEqual(ListItem.Property(tmdb_type),person)</expression>
+    <expression name="TPIsShow">String.IsEqual(ListItem.DBType,tvshow)</expression>
+    <expression name="TPMain">ControlGroup(9100).HasFocus()</expression>
+    <expression name="TPNextOK">$EXP[TPIsShow] + !String.IsEmpty(Window(Home).Property(TitlePage.Next.TmdbId)) + String.IsEqual(Window(Home).Property(TitlePage.Next.TmdbId),Window(Home).Property(TP.TmdbId))</expression>
+    <expression name="TPWatched">Integer.IsGreater(Window(Home).Property(TopCard.Watched),0)</expression>
+    <expression name="TPTrailerOn">!String.IsEmpty(Window(Home).Property(TopCard.TrailerPlaying)) + Player.HasVideo</expression>
+
+    <variable name="TPTmdbType">
+        <value condition="$EXP[TPIsShow]">tv</value>
+        <value>movie</value>
+    </variable>
+    <variable name="TPRecsPath">
+        <value condition="$EXP[TPIsShow]">plugin://plugin.video.fenlight/?mode=build_tvshow_list&amp;action=tmdb_tv_recommendations&amp;key_id=$INFO[Window(Home).Property(TP.TmdbId)]</value>
+        <value>plugin://plugin.video.fenlight/?mode=build_movie_list&amp;action=tmdb_movies_recommendations&amp;key_id=$INFO[Window(Home).Property(TP.TmdbId)]</value>
+    </variable>
+    <variable name="TPStudioLabel">
+        <value condition="$EXP[TPIsShow]">Network</value>
+        <value>Studio</value>
+    </variable>
+    <variable name="TPBackground">
+        <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+        <value>$INFO[ListItem.Art(poster)]</value>
+    </variable>
+    <variable name="TPAgeText">
+        <value condition="String.IsEqual(ListItem.Mpaa,U) | String.EndsWith(ListItem.Mpaa,:U)">Suitable for all ages</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,PG) | String.EndsWith(ListItem.Mpaa,:PG)">Parental guidance</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,12A) | String.EndsWith(ListItem.Mpaa,:12A)">Suitable for ages 12 and up (younger with an adult)</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,12) | String.EndsWith(ListItem.Mpaa,:12)">Suitable for ages 12 and up</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,15) | String.EndsWith(ListItem.Mpaa,:15)">Suitable for ages 15 and up</value>
+        <value condition="String.IsEqual(ListItem.Mpaa,18) | String.EndsWith(ListItem.Mpaa,:18)">Suitable only for adults</value>
+        <value>$INFO[ListItem.Mpaa,Rated ,]</value>
+    </variable>
+    <!-- tab labels: white when it is the open tab, grey otherwise; the open tab is underlined -->
+    <variable name="TPTabColor1"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),episodes)">FFFFFFFF</value><value>FFB4B9C3</value></variable>
+    <variable name="TPTabColor2"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),details)">FFFFFFFF</value><value>FFB4B9C3</value></variable>
+    <variable name="TPTabColor3"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),more)">FFFFFFFF</value><value>FFB4B9C3</value></variable>
+    <variable name="TPTabColor4"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),previews)">FFFFFFFF</value><value>FFB4B9C3</value></variable>
+    <variable name="TPTabLine1"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),episodes)">FFFFFFFF</value><value>00FFFFFF</value></variable>
+    <variable name="TPTabLine2"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),details)">FFFFFFFF</value><value>00FFFFFF</value></variable>
+    <variable name="TPTabLine3"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),more)">FFFFFFFF</value><value>00FFFFFF</value></variable>
+    <variable name="TPTabLine4"><value condition="String.IsEqual(Window(Home).Property(TP.Tab),previews)">FFFFFFFF</value><value>00FFFFFF</value></variable>
+
+    <!-- window onload / onunload actions (DialogVideoInfo.xml) -->
+    <include name="TitlePageOnLoad">
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TP.TmdbId,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
+        <onload condition="$EXP[TitlePageOn] + $EXP[TPIsShow]">SetProperty(TP.Tab,episodes,home)</onload>
+        <onload condition="$EXP[TitlePageOn] + !$EXP[TPIsShow]">SetProperty(TP.Tab,details,home)</onload>
+        <!-- snapshot for the watched and trailer buttons (scripts/topmenu_helper.py) -->
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.DBType,$INFO[ListItem.DBType],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.TmdbId,$INFO[ListItem.UniqueID(tmdb)],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.TvdbId,$INFO[ListItem.UniqueID(tvdb)],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.ImdbId,$INFO[ListItem.UniqueID(imdb)],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.Poster,$ESCINFO[ListItem.Art(poster)],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.Title,$ESCINFO[ListItem.Title],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.ShowTitle,$ESCINFO[ListItem.TVShowTitle],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.Watched,$INFO[ListItem.PlayCount],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">SetProperty(TopCard.Trailer,$ESCINFO[ListItem.Trailer],home)</onload>
+        <onload condition="$EXP[TitlePageOn]">ClearProperty(TopCard.TrailerPlaying,home)</onload>
+        <onload condition="$EXP[TitlePageOn] + $EXP[TPIsShow]">RunScript(special://skin/scripts/topmenu_helper.py,nextup,$INFO[ListItem.UniqueID(tmdb)])</onload>
+        <onload condition="$EXP[TitlePageOn]">SetFocus(9101)</onload>
+    </include>
+    <include name="TitlePageOnUnload">
+        <onunload condition="!String.IsEmpty(Window(Home).Property(TopCard.TrailerPlaying))">RunScript(special://skin/scripts/topmenu_helper.py,stoptrailer)</onunload>
+    </include>
+
+    <!-- tooltip above a focused round button (same look as the old card's) -->
+    <include name="TPTip">
+        <control type="group">
+            <visible>Control.HasFocus($PARAM[id]) + $PARAM[visible]</visible>
+            <animation effect="fade" start="0" end="100" time="120">Visible</animation>
+            <control type="grouplist">
+                <left>$PARAM[left]</left>
+                <top>650</top>
+                <width>300</width>
+                <height>36</height>
+                <orientation>horizontal</orientation>
+                <align>center</align>
+                <control type="button">
+                    <width min="40">auto</width>
+                    <height>36</height>
+                    <textoffsetx>14</textoffsetx>
+                    <font>Bold22</font>
+                    <align>left</align>
+                    <aligny>center</aligny>
+                    <enable>false</enable>
+                    <disabledcolor>FF141414</disabledcolor>
+                    <texturenofocus border="8">topmenu/hc_tip.png</texturenofocus>
+                    <texturefocus border="8">topmenu/hc_tip.png</texturefocus>
+                    <label>$PARAM[label]</label>
+                </control>
+            </control>
+            <control type="image">
+                <left>$PARAM[arrow]</left>
+                <top>685</top>
+                <width>16</width>
+                <height>9</height>
+                <texture>topmenu/hc_tip_arrow.png</texture>
+            </control>
+        </control>
+    </include>
+
+    <include name="TPRoundButton">
+        <control type="button" id="$PARAM[id]">
+            <width>64</width>
+            <height>64</height>
+            <top>3</top>
+            <texturenofocus>$PARAM[icon]</texturenofocus>
+            <texturefocus>$PARAM[icon_fo]</texturefocus>
+            <animation effect="zoom" end="110" center="auto" time="120">Focus</animation>
+            <ondown condition="$EXP[TPIsShow]">9201</ondown>
+            <ondown condition="!$EXP[TPIsShow]">9202</ondown>
+            <onclick>$PARAM[action]</onclick>
+            <visible>$PARAM[visible]</visible>
+        </control>
+    </include>
+
+    <!-- tab button -->
+    <include name="TPTab">
+        <control type="button" id="$PARAM[id]">
+            <width min="80">auto</width>
+            <height>48</height>
+            <textoffsetx>20</textoffsetx>
+            <font>Bold26</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>$VAR[$PARAM[color]]</textcolor>
+            <focusedcolor>FF141414</focusedcolor>
+            <texturefocus border="22">topmenu/hc_pill_fo.png</texturefocus>
+            <texturenofocus border="22" colordiffuse="$VAR[$PARAM[line]]">topmenu/nf_tp_tabline.png</texturenofocus>
+            <label>$PARAM[label]</label>
+            <onfocus>SetProperty(TP.Tab,$PARAM[tab],home)</onfocus>
+            <onup>9101</onup>
+            <onback>9101</onback>
+            <ondown>$PARAM[down]</ondown>
+            <visible>$PARAM[visible]</visible>
+        </control>
+    </include>
+
+    <!-- episode / preview tile (420x236): picture, number, watched tick or percentage, outline -->
+    <include name="TPTile">
+        <control type="image">
+            <width>420</width>
+            <height>236</height>
+            <texture background="true" diffuse="topmenu/nf_ep_mask.png" fallback="DefaultVideo.png">$PARAM[art]</texture>
+            <aspectratio scalediffuse="false">scale</aspectratio>
+        </control>
+        <control type="label">
+            <left>16</left>
+            <top>8</top>
+            <width>300</width>
+            <height>44</height>
+            <font>Bold28</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <shadowcolor>C0000000</shadowcolor>
+            <label>$PARAM[number]</label>
+        </control>
+        <control type="image">
+            <left>378</left>
+            <top>10</top>
+            <width>32</width>
+            <height>32</height>
+            <texture>topmenu/card_watched.png</texture>
+            <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+        </control>
+        <control type="group">
+            <left>374</left>
+            <top>8</top>
+            <visible>!Integer.IsGreater(ListItem.PlayCount,0) + Integer.IsGreater(ListItem.PercentPlayed,0)</visible>
+            <control type="image">
+                <width>38</width>
+                <height>38</height>
+                <texture>topmenu/card_percent.png</texture>
+            </control>
+            <control type="label">
+                <width>38</width>
+                <height>38</height>
+                <font>Bold12</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>$INFO[ListItem.PercentPlayed]%</label>
+            </control>
+        </control>
+        <control type="image">
+            <left>-5</left>
+            <top>-5</top>
+            <width>430</width>
+            <height>246</height>
+            <texture>topmenu/nf_ep_focus.png</texture>
+            <visible>$PARAM[focus]</visible>
+        </control>
+    </include>
+
+    <include name="TPLogo">
+        <control type="image">
+            <left>120</left>
+            <top>$PARAM[top]</top>
+            <width>$PARAM[width]</width>
+            <height>$PARAM[height]</height>
+            <aspectratio align="left" aligny="bottom">keep</aspectratio>
+            <fadetime>200</fadetime>
+            <texture background="true">$VAR[TopCardLogo]</texture>
+            <visible>$EXP[TopCardHasLogo]</visible>
+        </control>
+        <control type="textbox">
+            <left>120</left>
+            <top>$PARAM[top]</top>
+            <width>1100</width>
+            <height>$PARAM[height]</height>
+            <font>$PARAM[font]</font>
+            <align>left</align>
+            <aligny>bottom</aligny>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$VAR[TopCardTitle]</label>
+            <visible>!$EXP[TopCardHasLogo]</visible>
+        </control>
+    </include>
+
+    <!-- Film/Series • genres • year • length • age pill (same as the rows) -->
+    <include name="TPInfoLine">
+        <control type="grouplist">
+            <left>120</left>
+            <top>$PARAM[top]</top>
+            <width>1400</width>
+            <height>40</height>
+            <orientation>horizontal</orientation>
+            <itemgap>0</itemgap>
+            <usecontrolcoords>true</usecontrolcoords>
+            <control type="label">
+                <width>auto</width>
+                <height>40</height>
+                <aligny>center</aligny>
+                <font>Bold26</font>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>$VAR[TopCardType]$INFO[ListItem.Genre,[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[ListItem.Year,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardLength,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TopCardMpaaDot]</label>
+            </control>
+            <control type="button">
+                <visible>!String.IsEmpty(ListItem.Mpaa)</visible>
+                <left>12</left>
+                <top>3</top>
+                <width min="34">auto</width>
+                <height>34</height>
+                <textoffsetx>8</textoffsetx>
+                <align>center</align>
+                <aligny>center</aligny>
+                <font>Bold18</font>
+                <enable>false</enable>
+                <disabledcolor>FFFFFFFF</disabledcolor>
+                <texturenofocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturenofocus>
+                <texturefocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturefocus>
+                <label>$VAR[TopCardMPAA]</label>
+            </control>
+        </control>
+    </include>
+
+    <include name="TPDetailRow">
+        <control type="group">
+            <height>46</height>
+            <visible>!String.IsEmpty($PARAM[test])</visible>
+            <control type="label">
+                <width>200</width>
+                <height>46</height>
+                <font>Bold24</font>
+                <textcolor>FF969BA5</textcolor>
+                <label>$PARAM[name]</label>
+            </control>
+            <control type="label">
+                <left>210</left>
+                <width>1300</width>
+                <height>46</height>
+                <font>Reg24</font>
+                <textcolor>FFE1E4EB</textcolor>
+                <label>$PARAM[value]</label>
+            </control>
+        </control>
+    </include>
+
+    <include name="TitlePage">
+        <control type="group">
+            <visible>$EXP[TitlePageOn]</visible>
+            <animation effect="fade" start="0" end="100" time="250">WindowOpen</animation>
+            <animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
+            <!-- background: still picture (or the trailer), shades, darker while the tabs are open -->
+            <control type="image">
+                <width>1920</width>
+                <height>1080</height>
+                <texture colordiffuse="FF141414">topmenu/nf_white.png</texture>
+            </control>
+            <control type="image">
+                <width>1920</width>
+                <height>1080</height>
+                <aspectratio aligny="top">scale</aspectratio>
+                <fadetime>300</fadetime>
+                <texture background="true">$VAR[TPBackground]</texture>
+                <visible>!$EXP[TPTrailerOn]</visible>
+            </control>
+            <control type="videowindow">
+                <width>1920</width>
+                <height>1080</height>
+                <visible>$EXP[TPTrailerOn]</visible>
+            </control>
+            <control type="image">
+                <width>1300</width>
+                <height>1080</height>
+                <texture>topmenu/nf_tp_left.png</texture>
+            </control>
+            <control type="image">
+                <top>480</top>
+                <width>1920</width>
+                <height>600</height>
+                <texture>topmenu/nf_tp_bottom.png</texture>
+            </control>
+            <control type="image">
+                <width>1920</width>
+                <height>1080</height>
+                <texture colordiffuse="8C141414">topmenu/nf_white.png</texture>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+                <visible>!$EXP[TPMain]</visible>
+            </control>
+            <control type="image">
+                <width>1920</width>
+                <height>1080</height>
+                <texture colordiffuse="99141414">topmenu/nf_white.png</texture>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <visible>!$EXP[TPMain] + [String.IsEqual(Window(Home).Property(TP.Tab),more) | String.IsEqual(Window(Home).Property(TP.Tab),previews)]</visible>
+            </control>
+
+            <!-- ================= main view ================= -->
+            <control type="group">
+                <visible>$EXP[TPMain]</visible>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <include content="TPLogo">
+                    <param name="top" value="200" />
+                    <param name="width" value="620" />
+                    <param name="height" value="260" />
+                    <param name="font" value="Bold70" />
+                </include>
+                <include content="TPInfoLine"><param name="top" value="486" /></include>
+                <control type="label">
+                    <left>120</left>
+                    <top>540</top>
+                    <width>1100</width>
+                    <height>40</height>
+                    <font>Bold26</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>S$INFO[Window(Home).Property(TitlePage.Next.Season)]: E$INFO[Window(Home).Property(TitlePage.Next.Episode)]$INFO[Window(Home).Property(TitlePage.Next.Title),[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[Window(Home).Property(TitlePage.Next.Minutes),[COLOR 80FFFFFF]  •  [/COLOR],m]</label>
+                    <visible>$EXP[TPNextOK]</visible>
+                </control>
+                <control type="textbox">
+                    <left>120</left>
+                    <top>588</top>
+                    <width>900</width>
+                    <height>76</height>
+                    <font>Reg26</font>
+                    <align>left</align>
+                    <textcolor>E6FFFFFF</textcolor>
+                    <autoscroll>false</autoscroll>
+                    <label>$INFO[Window(Home).Property(TitlePage.Next.Plot)]</label>
+                    <visible>$EXP[TPNextOK] + !String.IsEmpty(Window(Home).Property(TitlePage.Next.Plot))</visible>
+                </control>
+                <control type="textbox">
+                    <left>120</left>
+                    <top>540</top>
+                    <width>900</width>
+                    <height>106</height>
+                    <font>Reg26</font>
+                    <align>left</align>
+                    <textcolor>E6FFFFFF</textcolor>
+                    <autoscroll>false</autoscroll>
+                    <label>$INFO[ListItem.Plot]</label>
+                    <visible>!$EXP[TPNextOK] | String.IsEmpty(Window(Home).Property(TitlePage.Next.Plot))</visible>
+                </control>
+                <!-- names above the focused round button -->
+                <include content="TPTip"><param name="id" value="9102" /><param name="visible" value="!$EXP[TPWatched]" /><param name="label" value="Mark as watched" /><param name="left" value="232" /><param name="arrow" value="374" /></include>
+                <include content="TPTip"><param name="id" value="9102" /><param name="visible" value="$EXP[TPWatched]" /><param name="label" value="Mark as unwatched" /><param name="left" value="232" /><param name="arrow" value="374" /></include>
+                <include content="TPTip"><param name="id" value="9103" /><param name="visible" value="true" /><param name="label" value="Trailer" /><param name="left" value="322" /><param name="arrow" value="464" /></include>
+                <include content="TPTip"><param name="id" value="9104" /><param name="visible" value="Control.IsVisible(9103)" /><param name="label" value="Menu" /><param name="left" value="412" /><param name="arrow" value="554" /></include>
+                <include content="TPTip"><param name="id" value="9104" /><param name="visible" value="!Control.IsVisible(9103)" /><param name="label" value="Menu" /><param name="left" value="322" /><param name="arrow" value="464" /></include>
+                <!-- tab names as a hint (Down opens them) -->
+                <control type="image">
+                    <left>58</left>
+                    <top>988</top>
+                    <width>32</width>
+                    <height>20</height>
+                    <texture colordiffuse="FFDCE1EB">topmenu/nf_tp_down.png</texture>
+                </control>
+                <control type="label">
+                    <left>120</left>
+                    <top>976</top>
+                    <width>1400</width>
+                    <height>44</height>
+                    <font>Bold26</font>
+                    <textcolor>FFB4B9C3</textcolor>
+                    <label>$VAR[TPTabHint]</label>
+                </control>
+            </control>
+
+            <!-- buttons: always present (focus lives here in the main view) -->
+            <control type="grouplist" id="9100">
+                <left>120</left>
+                <top>700</top>
+                <width>900</width>
+                <height>70</height>
+                <orientation>horizontal</orientation>
+                <itemgap>26</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <visible>$EXP[TPMain]</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn]</visible>
+                <control type="button" id="9101">
+                    <width>220</width>
+                    <height>70</height>
+                    <textoffsetx>52</textoffsetx>
+                    <font>Bold32</font>
+                    <align>right</align>
+                    <aligny>center</aligny>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <focusedcolor>FF141414</focusedcolor>
+                    <texturenofocus>topmenu/nf_tp_play.png</texturenofocus>
+                    <texturefocus>topmenu/nf_tp_play_fo.png</texturefocus>
+                    <label>$LOCALIZE[208]</label>
+                    <ondown condition="$EXP[TPIsShow]">9201</ondown>
+                    <ondown condition="!$EXP[TPIsShow]">9202</ondown>
+                    <!-- film: play it; show: the next unwatched episode (Episodes tab while that is still being looked up) -->
+                    <onclick condition="!$EXP[TPIsShow]">Dialog.Close(movieinformation)</onclick>
+                    <onclick condition="!$EXP[TPIsShow]">AlarmClock(TPPlay,PlayMedia($ESCINFO[ListItem.FileNameAndPath]),00:01,silent)</onclick>
+                    <onclick condition="$EXP[TPNextOK]">Dialog.Close(movieinformation)</onclick>
+                    <onclick condition="$EXP[TPNextOK]">AlarmClock(TPPlay,PlayMedia($ESCINFO[Window(Home).Property(TitlePage.Next.Path)]),00:01,silent)</onclick>
+                    <onclick condition="$EXP[TPIsShow] + !$EXP[TPNextOK]">SetFocus(9201)</onclick>
+                </control>
+                <control type="radiobutton" id="9102">
+                    <width>64</width>
+                    <height>64</height>
+                    <top>3</top>
+                    <texturefocus />
+                    <texturenofocus />
+                    <radioposx>0</radioposx>
+                    <radioposy>0</radioposy>
+                    <radiowidth>64</radiowidth>
+                    <radioheight>64</radioheight>
+                    <textureradioofffocus>topmenu/nf_tp_watch_fo.png</textureradioofffocus>
+                    <textureradiooffnofocus>topmenu/nf_tp_watch.png</textureradiooffnofocus>
+                    <textureradioonfocus>topmenu/nf_tp_watched_fo.png</textureradioonfocus>
+                    <textureradioonnofocus>topmenu/nf_tp_watched.png</textureradioonnofocus>
+                    <selected>$EXP[TPWatched]</selected>
+                    <animation effect="zoom" end="110" center="auto" time="120">Focus</animation>
+                    <onclick>RunScript(special://skin/scripts/topmenu_helper.py,togglewatched)</onclick>
+                    <ondown condition="$EXP[TPIsShow]">9201</ondown>
+                    <ondown condition="!$EXP[TPIsShow]">9202</ondown>
+                </control>
+                <include content="TPRoundButton">
+                    <param name="id" value="9103" />
+                    <param name="icon" value="topmenu/nf_tp_trailer.png" />
+                    <param name="icon_fo" value="topmenu/nf_tp_trailer_fo.png" />
+                    <param name="visible" value="!String.IsEmpty(Window(Home).Property(TopCard.Trailer))" />
+                    <param name="action" value="RunScript(special://skin/scripts/topmenu_helper.py,toggletrailer)" />
+                </include>
+                <include content="TPRoundButton">
+                    <param name="id" value="9104" />
+                    <param name="icon" value="topmenu/nf_tp_menu.png" />
+                    <param name="icon_fo" value="topmenu/nf_tp_menu_fo.png" />
+                    <param name="visible" value="true" />
+                    <param name="action" value="RunScript(special://skin/scripts/topmenu_helper.py,menu)" />
+                </include>
+            </control>
+
+            <!-- ================= tabs ================= -->
+            <control type="group">
+                <visible>!$EXP[TPMain]</visible>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <control type="image">
+                    <left>120</left>
+                    <top>40</top>
+                    <width>1680</width>
+                    <height>2</height>
+                    <texture colordiffuse="66FFFFFF">topmenu/nf_white.png</texture>
+                </control>
+                <control type="image">
+                    <left>58</left>
+                    <top>84</top>
+                    <width>32</width>
+                    <height>20</height>
+                    <texture colordiffuse="FFDCE1EB">topmenu/nf_tp_up.png</texture>
+                </control>
+            </control>
+            <control type="grouplist" id="9200">
+                <left>100</left>
+                <top>70</top>
+                <width>1600</width>
+                <height>48</height>
+                <orientation>horizontal</orientation>
+                <itemgap>20</itemgap>
+                <visible>!$EXP[TPMain]</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn]</visible>
+                <include content="TPTab"><param name="id" value="9201" /><param name="tab" value="episodes" /><param name="label" value="Episodes" /><param name="color" value="TPTabColor1" /><param name="line" value="TPTabLine1" /><param name="down" value="9320" /><param name="visible" value="$EXP[TPIsShow]" /></include>
+                <include content="TPTab"><param name="id" value="9202" /><param name="tab" value="details" /><param name="label" value="Details" /><param name="color" value="TPTabColor2" /><param name="line" value="TPTabLine2" /><param name="down" value="9330" /><param name="visible" value="true" /></include>
+                <include content="TPTab"><param name="id" value="9203" /><param name="tab" value="more" /><param name="label" value="More like this" /><param name="color" value="TPTabColor3" /><param name="line" value="TPTabLine3" /><param name="down" value="9340" /><param name="visible" value="true" /></include>
+                <include content="TPTab"><param name="id" value="9204" /><param name="tab" value="previews" /><param name="label" value="Previews &amp; Extras" /><param name="color" value="TPTabColor4" /><param name="line" value="TPTabLine4" /><param name="down" value="9350" /><param name="visible" value="true" /></include>
+            </control>
+
+            <!-- Episodes -->
+            <control type="group">
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),episodes)</visible>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <include content="TPLogo">
+                    <param name="top" value="150" />
+                    <param name="width" value="420" />
+                    <param name="height" value="140" />
+                    <param name="font" value="Bold52" />
+                </include>
+                <control type="label">
+                    <left>120</left>
+                    <top>302</top>
+                    <width>1200</width>
+                    <height>40</height>
+                    <font>Bold26</font>
+                    <textcolor>FFE1E4EB</textcolor>
+                    <label>$INFO[ListItem.Property(totalseasons),, Seasons]$INFO[ListItem.Property(totalepisodes),[COLOR 80FFFFFF]  •  [/COLOR], Episodes]</label>
+                </control>
+                <control type="label">
+                    <left>120</left>
+                    <top>744</top>
+                    <width>1500</width>
+                    <height>44</height>
+                    <font>Bold30</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>$INFO[Container(9320).ListItem.Title]$INFO[Container(9320).ListItem.Duration(mins),[COLOR 80FFFFFF]  •  [/COLOR],m]</label>
+                </control>
+                <control type="textbox">
+                    <left>120</left>
+                    <top>794</top>
+                    <width>1100</width>
+                    <height>76</height>
+                    <font>Reg26</font>
+                    <align>left</align>
+                    <textcolor>E6FFFFFF</textcolor>
+                    <autoscroll>false</autoscroll>
+                    <label>$INFO[Container(9320).ListItem.Plot]</label>
+                </control>
+            </control>
+            <control type="list" id="9310">
+                <left>102</left>
+                <top>358</top>
+                <width>1720</width>
+                <height>84</height>
+                <orientation>horizontal</orientation>
+                <scrolltime tween="cubic" easing="out">200</scrolltime>
+                <onup>9200</onup>
+                <ondown>9320</ondown>
+                <onback>9101</onback>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),episodes)</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn] + $EXP[TPIsShow]</visible>
+                <itemlayout width="200" height="84">
+                    <control type="label">
+                        <left>18</left>
+                        <width>180</width>
+                        <height>84</height>
+                        <aligny>center</aligny>
+                        <font>Bold26</font>
+                        <textcolor>FFC8CDD7</textcolor>
+                        <label>$INFO[ListItem.Label]</label>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="200" height="84">
+                    <control type="image">
+                        <width>184</width>
+                        <height>80</height>
+                        <texture border="12" colordiffuse="FF3C82C8">topmenu/nf_tp_season.png</texture>
+                        <animation effect="fade" end="60" time="0" condition="!Control.HasFocus(9310)">Conditional</animation>
+                    </control>
+                    <control type="label">
+                        <left>18</left>
+                        <top>6</top>
+                        <width>160</width>
+                        <height>38</height>
+                        <font>Bold26</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Label]</label>
+                    </control>
+                    <control type="label">
+                        <left>18</left>
+                        <top>42</top>
+                        <width>160</width>
+                        <height>30</height>
+                        <font>Reg20</font>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(totalepisodes),, Episodes]</label>
+                    </control>
+                </focusedlayout>
+                <content>plugin://plugin.video.fenlight/?mode=build_season_list&amp;tmdb_id=$INFO[Window(Home).Property(TP.TmdbId)]</content>
+            </control>
+            <control type="list" id="9320">
+                <left>120</left>
+                <top>470</top>
+                <width>1800</width>
+                <height>250</height>
+                <orientation>horizontal</orientation>
+                <scrolltime tween="cubic" easing="out">250</scrolltime>
+                <onup>9310</onup>
+                <onback>9101</onback>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),episodes)</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn] + $EXP[TPIsShow]</visible>
+                <onclick>Dialog.Close(movieinformation)</onclick>
+                <onclick>AlarmClock(TPPlay,PlayMedia($ESCINFO[Container(9320).ListItem.FileNameAndPath]),00:01,silent)</onclick>
+                <itemlayout width="442" height="250">
+                    <control type="group">
+                        <top>5</top>
+                        <include content="TPTile"><param name="art" value="$INFO[ListItem.Art(thumb)]" /><param name="number" value="$INFO[ListItem.Episode]" /><param name="focus" value="false" /></include>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="442" height="250">
+                    <control type="group">
+                        <top>5</top>
+                        <include content="TPTile"><param name="art" value="$INFO[ListItem.Art(thumb)]" /><param name="number" value="$INFO[ListItem.Season,S, ]$INFO[ListItem.Episode,E,]" /><param name="focus" value="Control.HasFocus(9320)" /></include>
+                    </control>
+                </focusedlayout>
+                <content>$INFO[Container(9310).ListItem.FolderPath]</content>
+            </control>
+
+            <!-- Details -->
+            <control type="group">
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),details)</visible>
+                <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+                <include content="TPLogo">
+                    <param name="top" value="150" />
+                    <param name="width" value="420" />
+                    <param name="height" value="140" />
+                    <param name="font" value="Bold52" />
+                </include>
+                <include content="TPInfoLine"><param name="top" value="306" /></include>
+                <control type="textbox">
+                    <left>120</left>
+                    <top>358</top>
+                    <width>1100</width>
+                    <height>106</height>
+                    <font>Reg26</font>
+                    <align>left</align>
+                    <textcolor>E6FFFFFF</textcolor>
+                    <autoscroll>false</autoscroll>
+                    <label>$INFO[ListItem.Plot]</label>
+                </control>
+                <control type="grouplist">
+                    <left>120</left>
+                    <top>488</top>
+                    <width>1700</width>
+                    <height>260</height>
+                    <itemgap>0</itemgap>
+                    <include content="TPDetailRow"><param name="test" value="ListItem.Genre" /><param name="name" value="Genres" /><param name="value" value="$INFO[ListItem.Genre]" /></include>
+                    <include content="TPDetailRow"><param name="test" value="ListItem.Studio" /><param name="name" value="$VAR[TPStudioLabel]" /><param name="value" value="$INFO[ListItem.Studio]" /></include>
+                    <include content="TPDetailRow"><param name="test" value="ListItem.Director" /><param name="name" value="Director" /><param name="value" value="$INFO[ListItem.Director]" /></include>
+                    <include content="TPDetailRow"><param name="test" value="Container(99950).ListItem.Property(Awards)" /><param name="name" value="Awards" /><param name="value" value="$INFO[Container(99950).ListItem.Property(Awards)]" /></include>
+                    <control type="group">
+                        <height>60</height>
+                        <visible>!String.IsEmpty(ListItem.Mpaa)</visible>
+                        <control type="button">
+                            <top>12</top>
+                            <width min="40">auto</width>
+                            <height>40</height>
+                            <textoffsetx>9</textoffsetx>
+                            <align>center</align>
+                            <aligny>center</aligny>
+                            <font>Bold20</font>
+                            <enable>false</enable>
+                            <disabledcolor>FFFFFFFF</disabledcolor>
+                            <texturenofocus border="17" colordiffuse="$VAR[TopCardMPAAColor]">topmenu/pill34.png</texturenofocus>
+                            <label>$VAR[TopCardMPAA]</label>
+                        </control>
+                        <control type="label">
+                            <left>66</left>
+                            <top>12</top>
+                            <width>1200</width>
+                            <height>40</height>
+                            <aligny>center</aligny>
+                            <font>Reg24</font>
+                            <textcolor>FFE1E4EB</textcolor>
+                            <label>$VAR[TPAgeText]</label>
+                        </control>
+                    </control>
+                </control>
+                <control type="label">
+                    <left>120</left>
+                    <top>760</top>
+                    <width>600</width>
+                    <height>44</height>
+                    <font>Bold28</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>Cast</label>
+                    <visible>Integer.IsGreater(Container(9330).NumItems,0)</visible>
+                </control>
+            </control>
+            <control type="list" id="9330">
+                <left>75</left>
+                <top>810</top>
+                <width>1845</width>
+                <height>250</height>
+                <orientation>horizontal</orientation>
+                <scrolltime tween="cubic" easing="out">200</scrolltime>
+                <onup>9200</onup>
+                <onback>9101</onback>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),details)</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn]</visible>
+                <onclick>RunScript(plugin.video.themoviedb.helper,add_path=$INFO[Container(9330).ListItem.FolderPath],call_auto=1190)</onclick>
+                <itemlayout width="240" height="250">
+                    <include content="TPCastItem"><param name="focus" value="false" /></include>
+                </itemlayout>
+                <focusedlayout width="240" height="250">
+                    <include content="TPCastItem"><param name="focus" value="Control.HasFocus(9330)" /></include>
+                </focusedlayout>
+                <content limit="20">plugin://plugin.video.themoviedb.helper/?info=cast&amp;tmdb_type=$VAR[TPTmdbType]&amp;tmdb_id=$INFO[Window(Home).Property(TP.TmdbId)]</content>
+            </control>
+
+            <!-- More like this: the same rows as Home -->
+            <control type="fixedlist" id="9340">
+                <left>60</left>
+                <top>150</top>
+                <width>1860</width>
+                <orientation>horizontal</orientation>
+                <include content="widget_layout_topmenu"><param name="widgetid" value="9340" /></include>
+                <onup>9200</onup>
+                <onback>9101</onback>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),more)</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn]</visible>
+                <!-- Kodi closes this page on Info: the helper reopens the chosen title's page (Custom_1170_TitleOpen.xml) -->
+                <onclick>RunScript(special://skin/scripts/topmenu_helper.py,opentitle,$INFO[Container(9340).CurrentItem])</onclick>
+                <content limit="20">$VAR[TPRecsPath]</content>
+            </control>
+
+            <!-- (row button labels are read from this page's title, so the info line under the big tile is drawn here) -->
+            <control type="grouplist">
+                <left>120</left>
+                <top>702</top>
+                <width>1400</width>
+                <height>40</height>
+                <orientation>horizontal</orientation>
+                <itemgap>0</itemgap>
+                <usecontrolcoords>true</usecontrolcoords>
+                <visible>Control.HasFocus(9340) + Integer.IsGreater(Container(9340).NumItems,0)</visible>
+                <control type="label">
+                    <width>auto</width>
+                    <height>40</height>
+                    <aligny>center</aligny>
+                    <font>Bold24</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <label>$VAR[TPMoreType]$INFO[Container(9340).ListItem.Genre,[COLOR 80FFFFFF]  •  [/COLOR],]$INFO[Container(9340).ListItem.Year,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TPMoreLength,[COLOR 80FFFFFF]  •  [/COLOR],]$VAR[TPMoreMpaaDot]</label>
+                </control>
+                <control type="button">
+                    <visible>!String.IsEmpty(Container(9340).ListItem.Mpaa)</visible>
+                    <left>12</left>
+                    <top>3</top>
+                    <width min="34">auto</width>
+                    <height>34</height>
+                    <textoffsetx>8</textoffsetx>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <font>Bold18</font>
+                    <enable>false</enable>
+                    <disabledcolor>FFFFFFFF</disabledcolor>
+                    <texturenofocus border="17" colordiffuse="$VAR[TPMoreMPAAColor]">topmenu/pill34.png</texturenofocus>
+                    <label>$VAR[TPMoreMPAA]</label>
+                </control>
+            </control>
+
+            <!-- Previews & Extras: trailers, teasers, clips (TMDb, played by the YouTube add-on) -->
+            <control type="list" id="9350">
+                <left>120</left>
+                <top>200</top>
+                <width>1800</width>
+                <height>400</height>
+                <orientation>horizontal</orientation>
+                <scrolltime tween="cubic" easing="out">250</scrolltime>
+                <onup>9200</onup>
+                <onback>9101</onback>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),previews)</visible>
+                <visible allowhiddenfocus="true">$EXP[TitlePageOn]</visible>
+                <onclick>PlayMedia($ESCINFO[Container(9350).ListItem.FileNameAndPath])</onclick>
+                <itemlayout width="442" height="400">
+                    <include content="TPPreviewItem"><param name="focus" value="false" /></include>
+                </itemlayout>
+                <focusedlayout width="442" height="400">
+                    <include content="TPPreviewItem"><param name="focus" value="Control.HasFocus(9350)" /></include>
+                </focusedlayout>
+                <content>plugin://plugin.video.themoviedb.helper/?info=videos&amp;tmdb_type=$VAR[TPTmdbType]&amp;tmdb_id=$INFO[Window(Home).Property(TP.TmdbId)]</content>
+            </control>
+            <control type="label">
+                <left>120</left>
+                <top>220</top>
+                <width>1200</width>
+                <height>44</height>
+                <font>Reg28</font>
+                <textcolor>FFB4B9C3</textcolor>
+                <label>No previews found for this title.</label>
+                <visible>!$EXP[TPMain] + String.IsEqual(Window(Home).Property(TP.Tab),previews) + Integer.IsEqual(Container(9350).NumItems,0) + !Container(9350).IsUpdating</visible>
+            </control>
+        </control>
+    </include>
+
+    <variable name="TPTabHint">
+        <value condition="$EXP[TPIsShow]">Episodes          Details          More like this          Previews &amp; Extras</value>
+        <value>Details          More like this          Previews &amp; Extras</value>
+    </variable>
+
+    <include name="TPCastItem">
+        <control type="image">
+            <left>45</left>
+            <top>5</top>
+            <width>150</width>
+            <height>150</height>
+            <texture background="true" diffuse="topmenu/nf_cast_mask.png" fallback="DefaultActor.png">$INFO[ListItem.Icon]</texture>
+            <aspectratio scalediffuse="false" aligny="top">scale</aspectratio>
+        </control>
+        <control type="image">
+            <left>39</left>
+            <top>-1</top>
+            <width>162</width>
+            <height>162</height>
+            <texture>topmenu/nf_cast_focus.png</texture>
+            <visible>$PARAM[focus]</visible>
+        </control>
+        <control type="label">
+            <top>168</top>
+            <width>240</width>
+            <height>32</height>
+            <align>center</align>
+            <font>Bold22</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[ListItem.Label]</label>
+        </control>
+        <control type="label">
+            <top>198</top>
+            <width>240</width>
+            <height>30</height>
+            <align>center</align>
+            <font>Reg20</font>
+            <textcolor>FFAAAFB9</textcolor>
+            <label>$INFO[ListItem.Label2]</label>
+        </control>
+    </include>
+
+    <include name="TPPreviewItem">
+        <control type="group">
+            <top>5</top>
+            <include content="TPTile"><param name="art" value="$INFO[ListItem.Art(thumb)]" /><param name="number" value="" /><param name="focus" value="$PARAM[focus]" /></include>
+            <control type="textbox">
+                <top>254</top>
+                <width>420</width>
+                <height>70</height>
+                <font>Bold24</font>
+                <align>left</align>
+                <textcolor>FFFFFFFF</textcolor>
+                <label>$INFO[ListItem.Label]</label>
+            </control>
+            <control type="label">
+                <top>326</top>
+                <width>420</width>
+                <height>30</height>
+                <font>Reg20</font>
+                <textcolor>FFAAAFB9</textcolor>
+                <label>$INFO[ListItem.Label2]</label>
+            </control>
+        </control>
+    </include>
+</includes>

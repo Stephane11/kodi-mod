@@ -595,6 +595,206 @@ def toggle_watched():
     xbmc.executebuiltin('RunPlugin(plugin://plugin.video.fenlight/?%s)' % urlencode(params))
 
 
+def get_dir(path, fields):
+    import json
+    q = {'jsonrpc': '2.0', 'id': 1, 'method': 'Files.GetDirectory',
+         'params': {'directory': path, 'media': 'video', 'properties': fields}}
+    return json.loads(xbmc.executeJSONRPC(json.dumps(q))).get('result', {}).get('files') or []
+
+
+def next_up(tmdb_id):
+    """Title page: the next unwatched episode of a show (Fen Light+ watched status), for the Play button,
+    the episode line and the Episodes tab's starting season. Written to Home TitlePage.Next.*"""
+    home = xbmcgui.Window(10000)
+    pre = 'TitlePage.Next.'
+    for k in ('TmdbId', 'Season', 'Episode', 'Title', 'Plot', 'Minutes', 'Path', 'SeasonIndex', 'EpisodeIndex'):
+        home.clearProperty(pre + k)
+    if not tmdb_id.isdigit():
+        return
+    fen = 'plugin://plugin.video.fenlight/?mode='
+    seasons = get_dir(fen + 'build_season_list&tmdb_id=' + tmdb_id, ['season', 'playcount'])
+    if not seasons:
+        return
+    real = [(i, s) for i, s in enumerate(seasons) if (s.get('season') or 0) > 0] or list(enumerate(seasons))
+    # the first season not fully watched; all watched -> start again from the first one
+    s_idx, season = next(((i, s) for i, s in real if not s.get('playcount')), real[0])
+    eps = get_dir(season['file'], ['title', 'season', 'episode', 'plot', 'runtime', 'playcount'])
+    if not eps:
+        return
+    e_idx, ep = next(((i, e) for i, e in enumerate(eps) if not e.get('playcount')), (0, eps[0]))
+    vals = {'Season': ep.get('season'), 'Episode': ep.get('episode'), 'Title': ep.get('title') or ep.get('label'),
+            'Plot': ep.get('plot'), 'Minutes': (ep.get('runtime') or 0) // 60 or '', 'Path': ep.get('file'),
+            'SeasonIndex': s_idx, 'EpisodeIndex': e_idx}
+    for k, v in vals.items():
+        home.setProperty(pre + k, str(v if v is not None else ''))
+    home.setProperty(pre + 'TmdbId', tmdb_id)  # last: the skin shows the line once this matches the page
+    log('next up %s: S%sE%s' % (tmdb_id, vals['Season'], vals['Episode']))
+    preselect_episode(tmdb_id)
+
+
+def preselect_episode(tmdb_id):
+    """Title page Episodes tab: move the season list (9310) and the episode row (9320) to the next unwatched
+    episode, without taking the focus. Kodi fills those lists once the tab is shown, so wait for them
+    while this title's page stays open."""
+    home = xbmcgui.Window(10000)
+    get = lambda k: home.getProperty('TitlePage.Next.' + k)
+    try:
+        s_idx, e_idx = int(get('SeasonIndex') or 0), int(get('EpisodeIndex') or 0)
+    except ValueError:
+        return
+    if not s_idx and not e_idx:
+        return
+    season = get('Season')
+    cond, info, monitor = xbmc.getCondVisibility, xbmc.getInfoLabel, xbmc.Monitor()
+    alive = lambda: cond('Window.IsVisible(movieinformation)') and home.getProperty('TP.TmdbId') == tmdb_id
+    while not monitor.abortRequested() and alive():
+        if cond('Integer.IsGreater(Container(9310).NumItems,%d)' % s_idx):
+            break
+        monitor.waitForAbort(0.2)
+    else:
+        return
+    if s_idx and info('Container(9310).CurrentItem') == '1':  # not moved by hand yet
+        xbmc.executebuiltin('Control.Move(9310,%d)' % s_idx)
+    if not e_idx:
+        return
+    for _ in range(100):  # that season's episodes
+        monitor.waitForAbort(0.1)
+        if not alive():
+            return
+        if info('Container(9320).ListItem.Season') == season and \
+                cond('Integer.IsGreater(Container(9320).NumItems,%d)' % e_idx):
+            if info('Container(9320).CurrentItem') == '1':
+                xbmc.executebuiltin('Control.Move(9320,%d)' % e_idx)
+            return
+
+
+def open_title(position):
+    """More like this on a title page: open that title's page. Kodi closes the info page on Info, so the
+    list (path in Home TP.Open.Path) is loaded in window 1170, the title picked there and its info opened."""
+    home = xbmcgui.Window(10000)
+    try:
+        index = max(0, int(position) - 1)
+    except ValueError:
+        return
+    tmdb_id = home.getProperty('TP.TmdbId')
+    if not tmdb_id:
+        return
+    if home.getProperty('TopCard.DBType') == 'tvshow':
+        path = 'build_tvshow_list&action=tmdb_tv_recommendations'
+    else:
+        path = 'build_movie_list&action=tmdb_movies_recommendations'
+    # the same list as the title page's More like this row (IncludesTitlePage.xml TPRecsPath)
+    home.setProperty('TP.Open.Path', 'plugin://plugin.video.fenlight/?mode=%s&key_id=%s' % (path, tmdb_id))
+    token = str(int(home.getProperty('TP.Open.Token') or 0) + 1)
+    home.setProperty('TP.Open.Token', token)
+    cond = xbmc.getCondVisibility
+    xbmc.executebuiltin('Dialog.Close(movieinformation,true)')
+    xbmc.executebuiltin('ActivateWindow(1170)')
+    for _ in range(100):
+        xbmc.sleep(100)
+        if cond('Window.IsActive(1170) + Integer.IsGreater(Container(100).NumItems,%d)' % index):
+            break
+    else:
+        xbmc.executebuiltin('Dialog.Close(1170)')
+        return
+    xbmc.executebuiltin('SetFocus(100,%d,absolute)' % index)
+    xbmc.sleep(100)
+    xbmc.executebuiltin('Action(Info)')
+    monitor = xbmc.Monitor()
+    for _ in range(50):
+        if cond('Window.IsVisible(movieinformation)'):
+            break
+        monitor.waitForAbort(0.1)
+    # stay until that page is left (a newer opentitle takes over)
+    while not monitor.abortRequested() and cond('Window.IsVisible(movieinformation)'):
+        monitor.waitForAbort(0.5)
+    if home.getProperty('TP.Open.Token') == token:
+        xbmc.executebuiltin('Dialog.Close(1170)')
+
+
+def title_menu():
+    """Menu button of the title page: Fen Light+'s Trakt Manager, Extras and Options for the title."""
+    try:
+        from urllib.parse import urlencode
+    except ImportError:
+        from urllib import urlencode
+    home = xbmcgui.Window(10000)
+    prop = lambda k: home.getProperty('TopCard.' + k)
+    media = prop('DBType')
+    tmdb_id = home.getProperty('TP.TmdbId')
+    if media not in ('movie', 'tvshow') or not tmdb_id:
+        return
+    fen = 'plugin://plugin.video.fenlight/?'
+    entries = [
+        ('Trakt Manager', {'mode': 'trakt_manager_choice', 'tmdb_id': tmdb_id, 'imdb_id': prop('ImdbId'),
+                           'tvdb_id': prop('TvdbId') or 'None', 'media_type': media, 'icon': prop('Poster')}),
+        ('Extras', {'mode': 'extras_menu_choice', 'tmdb_id': tmdb_id, 'media_type': media, 'is_external': 'true'}),
+        ('Options', {'mode': 'options_menu_choice', 'content': media, 'tmdb_id': tmdb_id, 'poster': prop('Poster'),
+                     'is_external': 'true'}),
+    ]
+    choice = xbmcgui.Dialog().contextmenu([e[0] for e in entries])
+    if choice >= 0:
+        xbmc.executebuiltin('RunPlugin(%s%s)' % (fen, urlencode(entries[choice][1])))
+
+
+# ---- Netflix-style search screen (xml/Custom_1172_NFSearch.xml) -------------------------------------
+# The skin adds letters itself (instant); these keep the term tidy and turn it into the result lists:
+# Home NFSearch.Path = films + TV shows from Fen Light+ merged by plugin.video.kodimod.mix,
+# Home NFSearch.PeoplePath = people (TMDbHelper, so OK opens the same actor page as the title page).
+def search_apply(term):
+    try:
+        from urllib.parse import quote
+    except ImportError:
+        from urllib import quote
+    home = xbmcgui.Window(10000)
+    q = ' '.join(term.split())
+    if len(q) < 2:
+        for k in ('Path', 'PeoplePath', 'Query'):
+            home.clearProperty('NFSearch.' + k)
+        return
+    if home.getProperty('NFSearch.Query') == q:
+        return
+    fen = 'plugin://plugin.video.fenlight/?mode=%s&action=%s&query=%s&key_id=%s'
+    films = fen % ('build_movie_list', 'tmdb_movies_search', quote(q), quote(q))
+    shows = fen % ('build_tvshow_list', 'tmdb_tv_search', quote(q), quote(q))
+    home.setProperty('NFSearch.Query', q)
+    home.setProperty('NFSearch.Path', 'plugin://plugin.video.kodimod.mix/?path=%s&path=%s&limit=40'
+                     % (quote(films, safe=''), quote(shows, safe='')))
+    home.setProperty('NFSearch.PeoplePath',
+                     'plugin://plugin.video.themoviedb.helper/?info=search&tmdb_type=person&query=%s' % quote(q))
+
+
+def search_update():
+    """after a key press: search once typing pauses"""
+    home = xbmcgui.Window(10000)
+    term = home.getProperty('NFSearch.Term')
+    xbmc.Monitor().waitForAbort(0.8)
+    if home.getProperty('NFSearch.Term') == term:
+        search_apply(term)
+
+
+def search_edit(op):
+    home = xbmcgui.Window(10000)
+    term = home.getProperty('NFSearch.Term')
+    if op == 'del':
+        term = term[:-1]
+    elif op == 'space':
+        if term and not term.endswith(' '):
+            term += ' '
+    elif op == 'clear':
+        term = ''
+    elif op == 'input':
+        typed = xbmcgui.Dialog().input('Search', term)
+        if not typed and not term:
+            return
+        term = typed
+        home.setProperty('NFSearch.Term', term)
+        search_apply(term)
+        return
+    home.setProperty('NFSearch.Term', term)
+    search_update()
+
+
 ACTION = sys.argv[1] if len(sys.argv) > 1 else ''
 if ACTION == 'toggletrailer':
     toggle_trailer()
@@ -606,5 +806,15 @@ elif ACTION == 'trailer':
     play_trailer()
 elif ACTION == 'stoptrailer':
     stop_trailer()
+elif ACTION == 'searchupdate':
+    search_update()
+elif ACTION == 'searchedit':
+    search_edit(sys.argv[2] if len(sys.argv) > 2 else '')
+elif ACTION == 'menu':
+    title_menu()
+elif ACTION == 'opentitle':
+    open_title(sys.argv[2] if len(sys.argv) > 2 else '')
+elif ACTION == 'nextup':
+    next_up(sys.argv[2] if len(sys.argv) > 2 else '')
 else:
     main()

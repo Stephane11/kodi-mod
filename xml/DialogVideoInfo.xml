@@ -20,10 +20,17 @@
 	<onunload condition="!String.IsEmpty(Window.Property(TrailerClipIcon))">ClearProperty(TrailerClipIcon)</onunload>
 	<onunload>ClearProperty(origin_tmdb_id,home)</onunload>
 	<onunload>ClearProperty(origin_tmdb_type,home)</onunload>
+	<!-- Netflix-style title page for films and shows (top-menu layout), IncludesTitlePage.xml -->
+	<include condition="$EXP[IsTopMenuLayout]">TitlePageOnLoad</include>
+	<include condition="$EXP[IsTopMenuLayout]">TitlePageOnUnload</include>
     <controls>
 		<include>Defs_TMDbHelper_Loader</include>
-        <include condition="Skin.HasSetting(UseBingieInfoDialog)">BingieInfo</include>
-        <include condition="!Skin.HasSetting(UseBingieInfoDialog)">TitanInfo</include>
+        <include condition="$EXP[IsTopMenuLayout]">TitlePage</include>
+        <control type="group">
+            <visible>!$EXP[TitlePageOn]</visible>
+            <include condition="Skin.HasSetting(UseBingieInfoDialog)">BingieInfo</include>
+            <include condition="!Skin.HasSetting(UseBingieInfoDialog)">TitanInfo</include>
+        </control>
 		<include condition="String.IsEqual(ListItem.Property(tmdb_type),person)">TMDB_Helper_Cast</include>
 		<include condition="Skin.HasSetting(DebugGrid) | Skin.HasSetting(DebugInfo)">DebugInfo</include>
 	</controls>

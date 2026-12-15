@@ -8,6 +8,7 @@
 import ast
 import json
 import os
+import re
 import sqlite3
 import sys
 from urllib.parse import parse_qs
@@ -112,8 +113,15 @@ def to_listitem(f, counts):
     if resume.get('position'):
         tag.setResumePoint(resume['position'], resume.get('total') or 0)
     ids = {k: str(v) for k, v in (f.get('uniqueid') or {}).items() if v and k in ('imdb', 'tmdb', 'tvdb')}
+    # JSON-RPC reports a plugin item's tmdb id as its imdb id; the real one is in Fen's path (tmdb_id=...)
+    m = re.search(r'[?&]tmdb_id=(\d+)', f.get('file') or '')
+    if m:
+        ids['tmdb'] = m.group(1)
+    elif not ids.get('tmdb', '').isdigit():
+        ids.pop('tmdb', None)
     if ids:
-        tag.setUniqueIDs(ids, 'tmdb' if 'tmdb' in ids else next(iter(ids)))
+        # default id = imdb, as Fen Light+ does: setIMDBNumber writes into the default id and would overwrite tmdb
+        tag.setUniqueIDs(ids, 'imdb' if 'imdb' in ids else next(iter(ids)))
     if f.get('imdbnumber'):
         tag.setIMDBNumber(f['imdbnumber'])
     if kind == 'tvshow':

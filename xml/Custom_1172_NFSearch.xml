@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BINGIE MOD - Netflix TV style search (top menu layout; the classic layout keeps Custom_1109_BingieSearch.xml).
+     Left: search field (OK = Kodi keyboard, also for voice), Space / Delete, a-z 0-9 keys, People found.
+     Right: films + TV shows from Fen Light+ (merged by plugin.video.kodimod.mix); before typing: UK Top 10.
+     Typing and the result paths: scripts/topmenu_helper.py searchupdate / searchedit. -->
+<window id="1172">
+    <defaultcontrol always="true">9410</defaultcontrol>
+    <!-- the search is cleared by the bar's search button, so Back from an actor page keeps it -->
+    <menucontrol>900</menucontrol>
+    <include>CustomBingieWinProps</include>
+    <controls>
+        <control type="image">
+            <width>1920</width>
+            <height>1080</height>
+            <texture colordiffuse="FF141414">colors/color_white.png</texture>
+        </control>
+
+        <!-- ===== left: search field, keys, people ===== -->
+        <control type="button" id="9401">
+            <left>60</left>
+            <top>100</top>
+            <width>500</width>
+            <height>70</height>
+            <label />
+            <texturefocus border="16" colordiffuse="33FFFFFF">topmenu/nf_pd_row.png</texturefocus>
+            <texturenofocus />
+            <onup>9102</onup>
+            <ondown>9402</ondown>
+            <onright>noop</onright>
+            <onleft>noop</onleft>
+            <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchedit,input)</onclick>
+        </control>
+        <control type="image">
+            <left>76</left>
+            <top>119</top>
+            <width>32</width>
+            <height>32</height>
+            <texture colordiffuse="FF9A9DA6">topmenu/search.png</texture>
+        </control>
+        <control type="label">
+            <left>124</left>
+            <top>100</top>
+            <width>420</width>
+            <height>70</height>
+            <font>Reg28</font>
+            <aligny>center</aligny>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$INFO[Window(Home).Property(NFSearch.Term)]</label>
+            <visible>!String.IsEmpty(Window(Home).Property(NFSearch.Term))</visible>
+        </control>
+        <control type="label">
+            <left>124</left>
+            <top>100</top>
+            <width>420</width>
+            <height>70</height>
+            <font>Reg28</font>
+            <aligny>center</aligny>
+            <textcolor>FF80838C</textcolor>
+            <label>Search titles or people</label>
+            <visible>String.IsEmpty(Window(Home).Property(NFSearch.Term))</visible>
+        </control>
+        <control type="image">
+            <left>60</left>
+            <top>172</top>
+            <width>500</width>
+            <height>2</height>
+            <texture colordiffuse="66FFFFFF">colors/color_white.png</texture>
+        </control>
+
+        <!-- space + delete -->
+        <control type="grouplist" id="9402">
+            <left>60</left>
+            <top>196</top>
+            <width>500</width>
+            <height>70</height>
+            <orientation>horizontal</orientation>
+            <itemgap>20</itemgap>
+            <onup>9401</onup>
+            <ondown>9410</ondown>
+            <onleft>noop</onleft>
+            <onright condition="Integer.IsGreater(Container(9460).NumItems,0)">9460</onright>
+            <onright condition="Integer.IsEqual(Container(9460).NumItems,0)">noop</onright>
+            <control type="button" id="9403">
+                <width>240</width>
+                <height>70</height>
+                <label />
+                <texturefocus border="16">topmenu/nf_pd_row.png</texturefocus>
+                <texturenofocus />
+                <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchedit,space)</onclick>
+            </control>
+            <control type="button" id="9404">
+                <width>240</width>
+                <height>70</height>
+                <label />
+                <texturefocus border="16">topmenu/nf_pd_row.png</texturefocus>
+                <texturenofocus />
+                <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchedit,del)</onclick>
+            </control>
+        </control>
+        <control type="image">
+            <left>160</left>
+            <top>211</top>
+            <width>40</width>
+            <height>40</height>
+            <texture colordiffuse="$VAR[NFSearchKeyIcon1]">topmenu/nf_key_space.png</texture>
+        </control>
+        <control type="image">
+            <left>420</left>
+            <top>211</top>
+            <width>40</width>
+            <height>40</height>
+            <texture colordiffuse="$VAR[NFSearchKeyIcon2]">topmenu/nf_key_del.png</texture>
+        </control>
+
+        <!-- a-z 0-9 -->
+        <control type="panel" id="9410">
+            <left>60</left>
+            <top>276</top>
+            <width>504</width>
+            <height>414</height>
+            <orientation>vertical</orientation>
+            <onup>9402</onup>
+            <ondown condition="Integer.IsGreater(Container(9450).NumItems,0)">9450</ondown>
+            <ondown condition="Integer.IsEqual(Container(9450).NumItems,0)">noop</ondown>
+            <onleft>noop</onleft>
+            <onright condition="Integer.IsGreater(Container(9460).NumItems,0)">9460</onright>
+            <onright condition="Integer.IsEqual(Container(9460).NumItems,0)">noop</onright>
+            <onback>9102</onback>
+            <scrolltime>0</scrolltime>
+            <itemlayout width="84" height="69">
+                <control type="label">
+                    <width>80</width>
+                    <height>65</height>
+                    <font>Reg28</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textcolor>FFC8CBD2</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                </control>
+            </itemlayout>
+            <focusedlayout width="84" height="69">
+                <control type="image">
+                    <width>80</width>
+                    <height>65</height>
+                    <texture border="16">topmenu/nf_pd_row.png</texture>
+                    <visible>Control.HasFocus(9410)</visible>
+                </control>
+                <control type="label">
+                    <width>80</width>
+                    <height>65</height>
+                    <font>Bold28</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <textcolor>$VAR[NFSearchKeyText]</textcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                </control>
+            </focusedlayout>
+            <content>
+                    <item>
+                        <label>a</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]a,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>b</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]b,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>c</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]c,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>d</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]d,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>e</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]e,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>f</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]f,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>g</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]g,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>h</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]h,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>i</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]i,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>j</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]j,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>k</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]k,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>l</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]l,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>m</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]m,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>n</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]n,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>o</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]o,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>p</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]p,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>q</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]q,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>r</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]r,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>s</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]s,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>t</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]t,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>u</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]u,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>v</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]v,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>w</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]w,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>x</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]x,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>y</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]y,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>z</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]z,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]1</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]1,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]2</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]2,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]3</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]3,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]4</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]4,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]5</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]5,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]6</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]6,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]7</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]7,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]8</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]8,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]9</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]9,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+                    <item>
+                        <label>[B][/B]0</label>
+                        <onclick>SetProperty(NFSearch.Term,$INFO[Window(Home).Property(NFSearch.Term)]0,home)</onclick>
+                        <onclick>RunScript(special://skin/scripts/topmenu_helper.py,searchupdate)</onclick>
+                    </item>
+            </content>
+        </control>
+
+        <!-- people found (TMDbHelper): OK = actor page, as on the title page -->
+        <control type="label">
+            <left>60</left>
+            <top>712</top>
+            <width>500</width>
+            <height>40</height>
+            <font>Bold26</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>People</label>
+            <visible>Integer.IsGreater(Container(9450).NumItems,0)</visible>
+        </control>
+        <control type="list" id="9450">
+            <left>60</left>
+            <top>760</top>
+            <width>500</width>
+            <height>300</height>
+            <orientation>vertical</orientation>
+            <onup>9410</onup>
+            <ondown>noop</ondown>
+            <onleft>noop</onleft>
+            <onright>9460</onright>
+            <onback>9410</onback>
+            <onclick>RunScript(plugin.video.themoviedb.helper,add_path=$INFO[Container(9450).ListItem.FolderPath],call_auto=1190)</onclick>
+            <itemlayout width="500" height="76">
+                <include content="NFSearchPerson"><param name="focus" value="false" /></include>
+            </itemlayout>
+            <focusedlayout width="500" height="76">
+                <include content="NFSearchPerson"><param name="focus" value="Control.HasFocus(9450)" /></include>
+            </focusedlayout>
+            <content limit="4">$INFO[Window(Home).Property(NFSearch.PeoplePath)]</content>
+        </control>
+
+        <!-- ===== right: results ===== -->
+        <control type="label">
+            <left>640</left>
+            <top>100</top>
+            <width>1220</width>
+            <height>50</height>
+            <font>Bold28</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>$VAR[NFSearchHeading]</label>
+        </control>
+        <control type="panel" id="9460">
+            <left>630</left>
+            <top>150</top>
+            <width>1260</width>
+            <height>930</height>
+            <orientation>vertical</orientation>
+            <onup>9102</onup>
+            <ondown>noop</ondown>
+            <onleft>9410</onleft>
+            <onright>noop</onright>
+            <onback>9410</onback>
+            <scrolltime tween="cubic" easing="out">200</scrolltime>
+            <onclick>Action(info)</onclick>
+            <itemlayout width="306" height="190">
+                <include content="NFSearchTile"><param name="focus" value="false" /></include>
+            </itemlayout>
+            <focusedlayout width="306" height="190">
+                <include content="NFSearchTile"><param name="focus" value="Control.HasFocus(9460)" /></include>
+            </focusedlayout>
+            <content>$VAR[NFSearchResultsPath]</content>
+        </control>
+        <control type="label">
+            <left>640</left>
+            <top>170</top>
+            <width>1220</width>
+            <height>50</height>
+            <font>Reg26</font>
+            <textcolor>FF9A9DA6</textcolor>
+            <label>$VAR[NFSearchStatus]</label>
+        </control>
+
+        <include content="BingieTopMenuBar">
+            <param name="visibility" value="true" />
+            <param name="downfocus" value="9410" />
+            <param name="menuitems" value="true" />
+        </include>
+    </controls>
+</window>

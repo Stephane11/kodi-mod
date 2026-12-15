@@ -2913,7 +2913,8 @@
                 </include>
             </focusedlayout>
             <!-- top-menu layout: 8 titles, the banner moves on every minute while it has focus -->
-            <autoscroll time="60000">$EXP[IsTopMenuLayout] + Control.HasFocus($PARAM[widgetid]) + !System.HasVisibleModalDialog</autoscroll>
+            <!-- (autoscroll does not take $EXP: IsTopMenuLayout written out) -->
+            <autoscroll time="60000">!Skin.HasSetting(BingieClassicSideMenu) + String.IsEqual(Skin.String(HomeLayout),bingie) + Control.HasFocus($PARAM[widgetid]) + !System.HasVisibleModalDialog</autoscroll>
             <include condition="$EXP[IsTopMenuLayout]">BannerContent8</include>
             <include condition="!$EXP[IsTopMenuLayout]">BannerContent1</include>
         </control>

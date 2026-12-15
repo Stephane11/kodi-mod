@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BINGIE MOD - pieces of the Netflix TV style search window (Custom_1172_NFSearch.xml) -->
+<includes>
+    <variable name="NFSearchResultsPath">
+        <value condition="!String.IsEmpty(Window(Home).Property(NFSearch.Path))">$INFO[Window(Home).Property(NFSearch.Path)]</value>
+        <value>plugin://plugin.video.kodimod.mix/?list=uktop10&amp;limit=24</value>
+    </variable>
+    <variable name="NFSearchHeading">
+        <value condition="!String.IsEmpty(Window(Home).Property(NFSearch.Path))">Films &amp; TV</value>
+        <value>Top searches</value>
+    </variable>
+    <variable name="NFSearchStatus">
+        <value condition="Container(9460).IsUpdating + !String.IsEmpty(Window(Home).Property(NFSearch.Path))">Searching...</value>
+        <value condition="!Container(9460).IsUpdating + Integer.IsEqual(Container(9460).NumItems,0) + !String.IsEmpty(Window(Home).Property(NFSearch.Path))">No films or TV shows found for "$INFO[Window(Home).Property(NFSearch.Query)]"</value>
+    </variable>
+    <variable name="NFSearchKeyText">
+        <value condition="Control.HasFocus(9410)">FF141414</value>
+        <value>FFC8CBD2</value>
+    </variable>
+    <variable name="NFSearchKeyIcon1">
+        <value condition="Control.HasFocus(9403)">FF141414</value>
+        <value>FFC8CBD2</value>
+    </variable>
+    <variable name="NFSearchKeyIcon2">
+        <value condition="Control.HasFocus(9404)">FF141414</value>
+        <value>FFC8CBD2</value>
+    </variable>
+    <variable name="NFSearchTileArt">
+        <value condition="!String.IsEmpty(ListItem.Art(landscape))">$INFO[ListItem.Art(landscape)]</value>
+        <value condition="!String.IsEmpty(ListItem.Art(fanart))">$INFO[ListItem.Art(fanart)]</value>
+        <value>$INFO[ListItem.Art(poster)]</value>
+    </variable>
+
+    <!-- one result: landscape picture (title in it), else backdrop + logo or title; watched tick as on Home -->
+    <include name="NFSearchTile">
+        <param name="focus" />
+        <definition>
+        <control type="group">
+            <left>10</left>
+            <width>290</width>
+            <height>163</height>
+            <control type="image">
+                <texture colordiffuse="FF2A2C33" border="12">topmenu/round12.png</texture>
+            </control>
+            <control type="image">
+                <texture background="true" diffuse="topmenu/nf_ep_mask.png">$VAR[NFSearchTileArt]</texture>
+                <aspectratio scalediffuse="false">scale</aspectratio>
+            </control>
+            <control type="group">
+                <visible>String.IsEmpty(ListItem.Art(landscape))</visible>
+                <control type="image">
+                    <top>63</top>
+                    <height>100</height>
+                    <texture diffuse="topmenu/nf_ep_mask.png" colordiffuse="CC000000">topmenu/nf_tp_bottom.png</texture>
+                    <aspectratio scalediffuse="false">stretch</aspectratio>
+                </control>
+                <control type="image">
+                    <left>14</left>
+                    <top>83</top>
+                    <width>180</width>
+                    <height>66</height>
+                    <aspectratio align="left" aligny="bottom">keep</aspectratio>
+                    <texture background="true">$INFO[ListItem.Art(clearlogo)]</texture>
+                    <visible>!String.IsEmpty(ListItem.Art(clearlogo))</visible>
+                </control>
+                <control type="label">
+                    <left>14</left>
+                    <top>83</top>
+                    <width>262</width>
+                    <height>66</height>
+                    <font>Bold22</font>
+                    <wrapmultiline>true</wrapmultiline>
+                    <aligny>bottom</aligny>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <shadowcolor>CC000000</shadowcolor>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>String.IsEmpty(ListItem.Art(clearlogo))</visible>
+                </control>
+            </control>
+            <control type="image">
+                <left>250</left>
+                <top>8</top>
+                <width>32</width>
+                <height>32</height>
+                <texture>topmenu/card_watched.png</texture>
+                <visible>Integer.IsGreater(ListItem.PlayCount,0)</visible>
+            </control>
+            <control type="image">
+                <left>-5</left>
+                <top>-5</top>
+                <width>300</width>
+                <height>173</height>
+                <texture>topmenu/nf_ep_focus.png</texture>
+                <visible>$PARAM[focus]</visible>
+            </control>
+        </control>
+        </definition>
+    </include>
+
+    <!-- one person found: round photo + name -->
+    <include name="NFSearchPerson">
+        <param name="focus" />
+        <definition>
+        <control type="image">
+            <width>500</width>
+            <height>70</height>
+            <texture border="16">topmenu/nf_pd_row.png</texture>
+            <visible>$PARAM[focus]</visible>
+        </control>
+        <control type="image">
+            <left>10</left>
+            <top>6</top>
+            <width>58</width>
+            <height>58</height>
+            <texture background="true" diffuse="topmenu/nf_cast_mask.png" fallback="DefaultActor.png">$INFO[ListItem.Icon]</texture>
+            <aspectratio scalediffuse="false">scale</aspectratio>
+        </control>
+        <control type="label">
+            <left>86</left>
+            <width>400</width>
+            <height>70</height>
+            <font>Reg26</font>
+            <aligny>center</aligny>
+            <textcolor>FFC8CBD2</textcolor>
+            <label>$INFO[ListItem.Label]</label>
+            <visible>!$PARAM[focus]</visible>
+        </control>
+        <control type="label">
+            <left>86</left>
+            <width>400</width>
+            <height>70</height>
+            <font>Bold26</font>
+            <aligny>center</aligny>
+            <textcolor>FF141414</textcolor>
+            <label>$INFO[ListItem.Label]</label>
+            <visible>$PARAM[focus]</visible>
+        </control>
+        </definition>
+    </include>
+</includes>
