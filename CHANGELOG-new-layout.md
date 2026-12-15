@@ -80,7 +80,7 @@ From the same Netflix TV photos (`captures/new layout/`) and the approved mock-u
 
 **Top bar and profile drop-down**
 - Netflix layout: profile picture with a small arrow on the left, search and the menu items centred, the bell on the right, no grey bar.
-- OK on the picture opens a **profile drop-down**: your profile ("Switch profiles" opens Who's watching), your other profiles (one press switches), Settings and Exit (Kodi's power menu). The settings and power icons left the bar; "Manage profiles" is reached from Kodi's settings.
+- OK on the picture opens a **profile drop-down**: your profile ("Switch profiles" opens Who's watching), your other profiles (one press switches), Settings and Exit (Kodi's power menu; since 3.0.1 Exit closes Kodi directly). The settings and power icons left the bar; "Manage profiles" is reached from Kodi's settings.
 
 **Search** (`xml/Custom_1172_NFSearch.xml`, top-menu layout; the classic layout keeps its old search)
 - Left: search field (OK opens Kodi's keyboard, also for voice input), Space and Delete, an a–z / 0–9 keyboard, and the **People** found (OK opens their actor page).
@@ -97,15 +97,20 @@ Graphics: `dev/make_topmenu_media12.py` (title page) and `dev/make_topmenu_media
 
 Known limit: Back from an actor page opened from the title page returns to Home.
 
+## 0h. Version 3.0.1
+
+- **Exit** in the profile drop-down closes Kodi straight away, instead of opening Kodi's power menu.
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)
 - Horizontal bar with your existing menu items (Home, New & Popular, TV shows, Movies, Categories, My List).
 - The current page sits in a grey pill; the focused item turns white with dark text. Pills fit each word; the text is smaller (22) and the current page is bold.
+- _Since 3.0.0 (section 0g): profile picture and drop-down on the left, search and the menu items centred, bell on the right, no grey bar. The text below is the original 2.x bar._
 - Dark blue-grey gradient background taken from the design.
-- Right-hand icons (changed in 3.0.0, see 0g):
+- Right-hand icons:
   - **Search** (magnifier): runs your Search menu entry (Fen Light+ search).
-  - **Bell**: opens the Kodi Log Viewer add-on if it is installed, otherwise Kodi's Event log.
+  - **Bell**: opens the Kodi Log Viewer add-on if it is installed, otherwise Kodi's Event log (since 2.2.6: upcoming releases, section 0b).
   - **Settings** (gear): opens Kodi's Settings.
   - **Profile avatar**: see section 5.
 - Up from the hero goes to the bar and lands on the current page. Back from a row goes to the hero first, then to the bar. Left on the hero no longer opens a menu.
@@ -118,7 +123,7 @@ Known limit: Back from an actor page opened from the title page returns to Home.
   - the clear logo (smaller);
   - the info line: Series/Film • genre • year • episodes or runtime • coloured age-rating circle;
   - the description, up to 3 lines;
-  - rounded Play / More Info buttons (50 high, More Info without an icon). The selected button gets a white outline.
+  - rounded Play / More Info buttons (50 high, More Info without an icon). The selected button gets a white outline. _Removed in 2.3.0: OK on the banner opens the title page._
 - Bottom right:
   - the ratings row (kept from the classic layout);
   - the "Recently added", "New Season" and "No. X in Series/Films" badges.
@@ -129,7 +134,7 @@ Known limit: Back from an actor page opened from the title page returns to Home.
 **Other screens on the top bar**
 - TV shows, Movies, New & Popular, My List and your custom hubs share the Home layout, so they have the bar and the hero too.
 - **Categories:** the top bar replaces the side menu; the genre list sits lower so the bar doesn't cover it.
-- **Search:** the top bar replaces the side menu; the keyboard, suggestions and results moved under the bar. Up from the keyboard's top row, or Back, reaches the bar.
+- **Search:** the top bar replaces the side menu; the keyboard, suggestions and results moved under the bar. Up from the keyboard's top row, or Back, reaches the bar. _Since 3.0.0 the top bar opens the new Netflix-style search (section 0g); this older search stays for the classic layout._
 - Live TV is unchanged (you don't use it).
 
 ## 2. Home middle: rows and cards
@@ -175,7 +180,7 @@ _Replaced by the Netflix-style rows (section 0f). Kept here as a record._
 
 ## 5. Profiles
 
-- The avatar at the top right opens a menu with the other profiles, "Manage Profiles" and "Switch profile".
+- The avatar at the top right opens a menu with the other profiles, "Manage Profiles" and "Switch profile". _Since 3.0.0: the avatar is on the left and opens the Netflix-style drop-down (your profile / Switch profiles, other profiles, Settings, Exit); Manage Profiles is in Kodi's settings._
 - A **"Who's watching?"** screen appears on start once there are 2+ profiles and the login screen is turned on.
 - The first time a new profile loads, it copies from your main profile:
   - the skin settings, home menus and widgets;
@@ -189,13 +194,14 @@ _Replaced by the Netflix-style rows (section 0f). Kept here as a record._
 
 - **New:**
   - `xml/IncludesTopMenu.xml` (the whole new layout; most of it is generated by scripts kept outside the skin);
-  - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup, row-title clean-up, Categories and My List sources, menu rebuild after updates);
+  - 3.0.0: `xml/IncludesTitlePage.xml` (title page), `xml/Custom_1170_TitleOpen.xml` (opens a More like this title), `xml/Custom_1172_NFSearch.xml` and `xml/IncludesNFSearch.xml` (search);
+  - `scripts/topmenu_helper.py` (New Season dates, trailer in the card, watched button, profile setup, row-title clean-up, Categories and My List sources, menu rebuild after updates; since 3.0.0 also next episode, title page menu, More like this, search);
   - `scripts/notifications.py` (upcoming releases for the bell);
   - `media/topmenu/` (PNG images, drawn by the `dev/make_topmenu_media*.py` scripts);
   - `dev/` (row/menu generators, image scripts, `build_repo.py` for publishing);
   - `repo/plugin.video.kodimod.mix/` (the Kodi Mod Mix add-on behind the Home banner).
 - **Edited:**
-  - `xml/Home.xml`, `Includes.xml`, `IncludesAnimations.xml`, `IncludesBingie.xml`, `IncludesFunctions.xml`, `IncludesHomeBingie.xml`, `IncludesHomeWidgets.xml`, `IncludesHubs.xml`, `IncludesSkinSettings.xml` and `LoginScreen.xml`;
+  - `xml/Home.xml`, `DialogVideoInfo.xml` (3.0.0: title page), `Includes.xml`, `IncludesAnimations.xml`, `IncludesBingie.xml`, `IncludesFunctions.xml`, `IncludesHomeBingie.xml`, `IncludesHomeWidgets.xml`, `IncludesHubs.xml`, `IncludesSkinSettings.xml` and `LoginScreen.xml`;
   - `Custom_1101_StartUp.xml`, `Custom_1109_BingieSearch.xml`, `Custom_1110`–`1115` hub windows and `Custom_1119_Category2_Hub.xml`;
   - `language/resource.language.en_gb/strings.po`.
 - **Deleted:** `xml/Timers.xml`.

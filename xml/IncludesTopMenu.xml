@@ -187,7 +187,7 @@
         <value>topmenu/avatars/1.png</value>
     </variable>
     <!-- Netflix-style drop-down over the avatar: this profile (Switch profiles = Who's watching screen),
-         the other profiles (one press loads it), Kodi settings, Exit (Kodi's power menu). -->
+         the other profiles (one press loads it), Kodi settings, Exit (closes Kodi straight away). -->
     <include name="TopMenuProfileMenu">
         <control type="group" id="9130">
             <visible>Control.HasFocus(9131) | String.IsEqual(Window(Home).Property(TopProfileMenu),1)</visible>
@@ -314,7 +314,7 @@
                         <icon>topmenu/power.png</icon>
                         <property name="kind">action</property>
                         <onclick>ClearProperty(TopProfileMenu,Home)</onclick>
-                        <onclick>ActivateWindow(shutdownmenu)</onclick>
+                        <onclick>Quit</onclick>
                     </item>
                 </content>
             </control>
