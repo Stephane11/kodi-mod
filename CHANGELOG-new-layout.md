@@ -101,6 +101,12 @@ Known limit: Back from an actor page opened from the title page returns to Home.
 
 - **Exit** in the profile drop-down closes Kodi straight away, instead of opening Kodi's power menu.
 
+## 0i. Version 3.0.2
+
+- **Hubs on a new install (e.g. a TV with no Kodi library):** the Movies, New & Popular and TV Shows rows and their spotlights were empty ("add content to your library"), because they are skin settings saved per device. On first start, empty ones are now filled with Fen Light+ lists (the same as on the main PC). Done once per profile, only when Fen Light+ is enabled; rows set or cleared later are left alone (`hub_defaults()` in `scripts/topmenu_helper.py`).
+- **Spotlights (top-menu layout):** Home shows one title, the most popular upcoming movie (Fen Light+ / TMDb upcoming), instead of the UK Top 10 mix. The hubs show 3 titles instead of 8: Movies the top 3 popular movies, TV Shows the top 3 popular shows, New & Popular the top 3 trending movies.
+- **Spotlights no longer reload every 5 minutes** (the `widgetreload2` timer was taken out of their paths); they load once per Kodi session.
+
 ## 1. Home top: top bar and hero card
 
 **Top menu bar** (replaces the left side menu)

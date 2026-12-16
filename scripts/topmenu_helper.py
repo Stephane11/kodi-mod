@@ -418,6 +418,52 @@ def mylist_source():
     log('My List: Trakt watchlist rows from Fen Light+')
 
 
+_FEN = 'plugin://plugin.video.fenlight/?'
+HUB_DEFAULTS = (
+    ('bingiehub-movies-510', 'In Progress', 'name=In+Progress&mode=build_movie_list&action=in_progress_movies'),
+    ('bingiehub-movies-520', 'Trending', 'name=Trending&mode=build_movie_list&action=trakt_movies_trending&random_support=true'),
+    ('bingiehub-movies-530', 'Popular', 'name=Popular&mode=build_movie_list&action=tmdb_movies_popular'),
+    ('bingiehub-movies-540', 'Latest Releases', 'name=Latest+Releases&mode=build_movie_list&action=tmdb_movies_latest_releases'),
+    ('bingiehub-movies-550', 'Blockbusters', 'name=Blockbusters&mode=build_movie_list&action=tmdb_movies_blockbusters'),
+    ('bingiehub-movies-560', 'Movies Watchlist', 'mode=build_movie_list&action=trakt_watchlist&category_name=Movies+Watchlist'),
+    ('bingiehub-new-510', 'Trending Movies', 'name=Trending+Recent&mode=build_movie_list&action=trakt_movies_trending_recent'),
+    ('bingiehub-new-520', 'Popular TV Today', 'name=Popular+Today&mode=build_tvshow_list&action=tmdb_tv_popular_today'),
+    ('bingiehub-new-530', 'Popular Movies Today', 'name=Popular+Today&mode=build_movie_list&action=tmdb_movies_popular_today'),
+    ('bingiehub-new-540', 'New TV Premieres', 'name=Premieres&mode=build_tvshow_list&action=tmdb_tv_premieres'),
+    ('bingiehub-new-550', 'Coming Soon', 'name=Upcoming&mode=build_movie_list&action=tmdb_movies_upcoming'),
+    ('bingiehub-tvshows-510', 'Next Episodes', 'name=Next+Episodes&mode=build_next_episode'),
+    ('bingiehub-tvshows-520', 'In Progress', 'name=In+Progress&mode=build_tvshow_list&action=in_progress_tvshows'),
+    ('bingiehub-tvshows-530', 'Trending', 'name=Trending&mode=build_tvshow_list&action=trakt_tv_trending&random_support=true'),
+    ('bingiehub-tvshows-540', 'TV Shows', 'mode=build_tvshow_list&action=trakt_watchlist&category_name=TV+Shows+Watchlist'),
+)
+SPOTLIGHT_DEFAULTS = (
+    ('spotlightmovies', 'Popular Today', 'name=Popular+Today&mode=build_movie_list&action=tmdb_movies_popular_today'),
+    ('spotlightnew', 'Trending Recent', 'name=Trending+Recent&mode=build_movie_list&action=trakt_movies_trending_recent'),
+    ('spotlighttvshows', 'Popular Today', 'name=Popular+Today&mode=build_tvshow_list&action=tmdb_tv_popular_today'),
+)
+
+
+def hub_defaults():
+    """A fresh install (e.g. a TV with no Kodi library) has no hub rows or hub spotlights set, and the skin's
+    fallbacks read the library, so the Movies, New & Popular and TV Shows hubs come up empty. Fill the empty
+    ones with Fen Light+ lists. Done once per profile, so rows cleared on purpose later stay cleared."""
+    marker = tp('special://profile/addon_data/%s/hub_defaults.done' % SKIN_ID)
+    if os.path.exists(marker) or not xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.fenlight)'):
+        return
+    n = 0
+    for base, label, query in HUB_DEFAULTS + SPOTLIGHT_DEFAULTS:
+        if xbmc.getInfoLabel('Skin.String(%s.path)' % base):
+            continue
+        apply_skin_setting(base + '.path', 'string', _FEN + query)
+        apply_skin_setting(base + '.label', 'string', label)
+        if base.startswith('bingiehub-'):
+            apply_skin_setting(base + '.target', 'string', 'videos')
+        n += 1
+    os.makedirs(os.path.dirname(marker), exist_ok=True)
+    open(marker, 'w').close()
+    log('hub defaults: %d empty hub rows/spotlights set to Fen Light+ lists' % n)
+
+
 def init_new_profile(home):
     marker = tp('special://profile/addon_data/%s/topmenu_profile_init.done' % SKIN_ID)
     if is_master() or os.path.exists(marker) or home.getProperty('TopMenu.ProfileInitRunning'):
@@ -461,6 +507,8 @@ def main():
         init_new_profile(home)
         categories_source()
         mylist_source()
+        if is_master():
+            hub_defaults()  # other profiles copy the master's hubs below
         if not is_master():
             n = sync_hubs()
             if n:

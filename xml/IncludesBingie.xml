@@ -2912,15 +2912,15 @@
                     <param name="widget" value="Spotlight" />
                 </include>
             </focusedlayout>
-            <!-- top-menu layout: 8 titles, the banner moves on every minute while it has focus -->
+            <!-- top-menu layout: Home shows 1 title, the hubs 3; the banner moves on every minute while it has focus -->
             <!-- (autoscroll does not take $EXP: IsTopMenuLayout written out) -->
             <autoscroll time="60000">!Skin.HasSetting(BingieClassicSideMenu) + String.IsEqual(Skin.String(HomeLayout),bingie) + Control.HasFocus($PARAM[widgetid]) + !System.HasVisibleModalDialog</autoscroll>
-            <include condition="$EXP[IsTopMenuLayout]">BannerContent8</include>
-            <include condition="!$EXP[IsTopMenuLayout]">BannerContent1</include>
+            <include condition="$EXP[IsTopMenuLayout] + !$PARAM[hub_home]">BannerContent3</include>
+            <include condition="!$EXP[IsTopMenuLayout] | $PARAM[hub_home]">BannerContent1</include>
         </control>
     </include>
-    <include name="BannerContent8">
-        <content target="videos" limit="8" browse="never">$VAR[BingieHomeSpotlightWidgetContent]</content>
+    <include name="BannerContent3">
+        <content target="videos" limit="3" browse="never">$VAR[BingieHomeSpotlightWidgetContent]</content>
     </include>
     <include name="BannerContent1">
         <content target="videos" limit="1" browse="never">$VAR[BingieHomeSpotlightWidgetContent]</content>
@@ -3044,31 +3044,31 @@
         <!-- HOME -->
         <!-- Custom Home Spotlight -->
         <value condition="Window.IsActive(Home) + !String.IsEmpty(Skin.String(spotlighthome.path))">$INFO[Skin.String(spotlighthome.path)]</value>
-        <!-- top-menu layout: UK Top 10 series and films, alternating (plugin.video.kodimod.mix, from the skin's repository) -->
-        <value condition="Window.IsActive(Home) + $EXP[IsTopMenuLayout] + System.AddonIsEnabled(plugin.video.kodimod.mix)">plugin://plugin.video.kodimod.mix/?list=uktop10&amp;limit=8&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
-        <value condition="Window.IsActive(Home) + Skin.HasSetting(SimilarContentSpotlight)">plugin://script.skin.helper.widgets/?action=similar&amp;mediatype=media&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+        <!-- top-menu layout: the most popular upcoming movie (TMDb "upcoming" comes sorted by popularity) -->
+        <value condition="Window.IsActive(Home) + $EXP[IsTopMenuLayout] + System.AddonIsEnabled(plugin.video.fenlight)">plugin://plugin.video.fenlight/?name=Upcoming&amp;mode=build_movie_list&amp;action=tmdb_movies_upcoming</value>
+        <value condition="Window.IsActive(Home) + Skin.HasSetting(SimilarContentSpotlight)">plugin://script.skin.helper.widgets/?action=similar&amp;mediatype=media&amp;limit=5</value>
         
 		
 		<!-- No library (e.g. streaming-only setup): use TMDb trending so the hero is never empty -->
-		<value condition="Window.IsActive(Home) + !Library.HasContent(movies) + !Library.HasContent(tvshows)">plugin://plugin.video.themoviedb.helper/?info=trending_week&amp;type=movie&amp;nextpage=false&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+		<value condition="Window.IsActive(Home) + !Library.HasContent(movies) + !Library.HasContent(tvshows)">plugin://plugin.video.themoviedb.helper/?info=trending_week&amp;type=movie&amp;nextpage=false</value>
 		<!-- Spotlight Default Movie/Shows -->
-		<value condition="Window.IsActive(Home)">plugin://script.skin.helper.widgets/?action=recentshowsandmovies&amp;mediatype=media&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+		<value condition="Window.IsActive(Home)">plugin://script.skin.helper.widgets/?action=recentshowsandmovies&amp;mediatype=media&amp;limit=5</value>
 		
 		<!-- Spotlight Default Movie/Shows  -  Makes Spotlight Have Random Movies -->
-		<!-- <value condition="Window.IsActive(Home)">plugin://script.skin.helper.widgets/?action=randomshowsandmovies&amp;mediatype=media&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value> -->
+		<!-- <value condition="Window.IsActive(Home)">plugin://script.skin.helper.widgets/?action=randomshowsandmovies&amp;mediatype=media&amp;limit=5</value> -->
         
 		
 		<!-- Movies HUB -->
         <value condition="Window.IsActive(1111) + !String.IsEmpty(Skin.String(spotlightmovies.path))">$INFO[Skin.String(spotlightmovies.path)]</value>
-        <value condition="Window.IsActive(1111) + Skin.String(spotlightmovies.label, default)">plugin://script.skin.helper.widgets/?action=random&amp;mediatype=movies&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+        <value condition="Window.IsActive(1111) + Skin.String(spotlightmovies.label, default)">plugin://script.skin.helper.widgets/?action=random&amp;mediatype=movies&amp;limit=5</value>
         <value condition="Window.IsActive(1111)"/>
         <!-- TvShows HUB -->
         <value condition="Window.IsActive(1110) + !String.IsEmpty(Skin.String(spotlighttvshows.path))">$INFO[Skin.String(spotlighttvshows.path)]</value>
-        <value condition="Window.IsActive(1110) + Skin.String(spotlighttvshows.label, default)">plugin://script.skin.helper.widgets/?action=random&amp;mediatype=tvshows&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+        <value condition="Window.IsActive(1110) + Skin.String(spotlighttvshows.label, default)">plugin://script.skin.helper.widgets/?action=random&amp;mediatype=tvshows&amp;limit=5</value>
         <value condition="Window.IsActive(1110)"/>
 		<!-- New HUB -->
         <value condition="Window.IsActive(1112) + !String.IsEmpty(Skin.String(spotlightnew.path))">$INFO[Skin.String(spotlightnew.path)]</value>
-        <value condition="Window.IsActive(1112) + Skin.String(spotlightnew.label, default)">plugin://script.skin.helper.widgets/?action=newrelease&amp;mediatype=media&amp;limit=5&amp;reload=$INFO[Window(Home).Property(widgetreload2)]</value>
+        <value condition="Window.IsActive(1112) + Skin.String(spotlightnew.label, default)">plugin://script.skin.helper.widgets/?action=newrelease&amp;mediatype=media&amp;limit=5</value>
         <value condition="Window.IsActive(1112)"/>
         <!-- My HUB -->
         <value condition="Window.IsActive(1113) + !String.IsEmpty(Skin.String(spotlightmyhub.path))">$INFO[Skin.String(spotlightmyhub.path)]</value>
